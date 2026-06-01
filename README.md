@@ -30,12 +30,11 @@ Don't configure from scratch. Pick a variant that matches your use case — conf
 
 ```bash
 git clone https://github.com/mduongvandinh/llm-wiki.git my-wiki
-cd my-wiki
+```
 
-# Install skill (Claude Code only — other tools skip this)
-cp -r skills/llm-wiki ~/.claude/skills/llm-wiki
+Open the folder in **Cursor** — the `/llm-wiki` skill is auto-discovered (no install). Then in Agent chat:
 
-# Pick your variant:
+```
 /llm-wiki setup book-companion      # 📚 Reading companion
 /llm-wiki setup competitive-intel   # 🎯 Track competitors
 /llm-wiki setup job-search          # 💼 Job search research
@@ -69,21 +68,15 @@ Pre-configured templates for specific use cases. One command setup, includes dem
 
 ---
 
-## Using with Your AI Tool
+## Using with Cursor
 
-LLM Wiki works with any AI coding assistant. The wiki is just folders and markdown — the AI reads `CLAUDE.md` (or `AGENTS.md`) to understand the schema and rules, then operates on files.
+LLM Wiki ships as a **Cursor skill**. The wiki is just folders and markdown; Cursor reads the schema and rules, then operates on files.
 
-### Claude Code
+- **Skill** — `.cursor/skills/llm-wiki/SKILL.md` exposes `/llm-wiki`. Cursor auto-discovers it when you open the repo (no install). It follows the open [Agent Skills](https://cursor.com/docs/context/skills) standard.
+- **Rule** — `.cursor/rules/llm-wiki.mdc` holds the schema & golden rules and is loaded automatically (`alwaysApply: true`) in every Agent chat.
 
-The primary supported tool. Has a slash command skill for the best experience.
-
-**Install the skill:**
-```bash
-cp -r skills/llm-wiki ~/.claude/skills/llm-wiki
+**Open the repo in Cursor, then in Agent chat:**
 ```
-
-**Commands:**
-```bash
 /llm-wiki setup book-companion     # Set up a variant
 /llm-wiki run                       # Full cycle: discover → ingest → lint
 /llm-wiki ingest                    # Process new files in raw/
@@ -97,151 +90,20 @@ cp -r skills/llm-wiki ~/.claude/skills/llm-wiki
 /llm-wiki interview-prep "Company"  # Interview prep 1-pager
 ```
 
-**Auto-run:**
-```bash
-/loop 1h /llm-wiki run    # Runs every hour in current session
-/loop 2h /llm-wiki run    # Every 2 hours
-```
+> Cursor has no background loop — re-run `/llm-wiki run` manually whenever you want fresh intel. If a run finds no new sources it skips fast and costs little.
 
 ---
 
-### Cursor
+## Keeping the Wiki Fresh
 
-Cursor reads `AGENTS.md` from the project root automatically. No installation needed.
+Cursor runs the skill on demand — there's no background scheduler. To keep the wiki current, just re-run `/llm-wiki run` in Agent chat whenever you've added sources or want fresh discovery:
 
-**Open the project in Cursor, then chat:**
 ```
-Follow AGENTS.md. Run full cycle: discover new sources, ingest into wiki, then lint.
-```
-```
-Follow AGENTS.md. Ingest everything new in raw/ and update the wiki.
-```
-```
-Follow AGENTS.md. Query the wiki: what do we know about [topic]?
-```
-```
-Follow AGENTS.md. Run competitive-brief for "Linear" and save to outputs/.
+/llm-wiki run        # discover → ingest → lint
+/llm-wiki ingest     # if you only dropped files into raw/ yourself
 ```
 
----
-
-### GitHub Copilot (VS Code)
-
-Copilot reads `.github/copilot-instructions.md` automatically when you open the project. No installation needed.
-
-**Open project in VS Code, then use Copilot Chat:**
-```
-Read CLAUDE.md then run discover, ingest, and lint for this wiki.
-```
-```
-Based on the wiki schema in CLAUDE.md, ingest the new files in raw/articles/.
-```
-```
-Query the wiki: summarize everything we know about [topic].
-```
-
-> **Note:** Copilot Chat doesn't support background loops. Run manually or use system scheduler.
-
----
-
-### Windsurf (Codeium)
-
-Windsurf reads `AGENTS.md` or `.windsurfrules` from the project root.
-
-**Chat in Windsurf:**
-```
-Read AGENTS.md. Run the full llm-wiki cycle: discover → ingest → lint.
-```
-```
-Read AGENTS.md. I've added new files to raw/articles/. Please ingest them into the wiki.
-```
-
----
-
-### Gemini CLI
-
-Gemini CLI reads `GEMINI.md` from the project root (or falls back to `AGENTS.md`).
-
-**Create `GEMINI.md`** (copy from `AGENTS.md`):
-```bash
-cp AGENTS.md GEMINI.md
-```
-
-**Then run:**
-```bash
-gemini "Read GEMINI.md and run full cycle: discover, ingest, lint"
-gemini "Read GEMINI.md and query the wiki: what do we know about [topic]?"
-```
-
----
-
-### Codex CLI (OpenAI)
-
-Codex reads `AGENTS.md` from the project root.
-
-```bash
-codex "Read AGENTS.md and run full cycle: discover → ingest → lint"
-codex "Read AGENTS.md and ingest new files in raw/"
-codex "Read AGENTS.md and query: summarize the wiki on [topic]"
-```
-
----
-
-### Aider
-
-Aider works best with explicit file references.
-
-```bash
-aider --message "Read CLAUDE.md to understand the schema. Run ingest on all new files in raw/articles/. Update wiki/ accordingly." CLAUDE.md raw/articles/*.md
-```
-
----
-
-### Continue.dev
-
-Add `CLAUDE.md` to Continue's context, then chat:
-```
-@CLAUDE.md Ingest the new articles in raw/ and update the wiki with entities, concepts, and cross-references.
-```
-
----
-
-### Tool Comparison
-
-| Tool | Config File | Skill/Slash Command | Auto-loop | Best For |
-|------|------------|-------------------|-----------|----------|
-| Claude Code | `CLAUDE.md` | ✅ `/llm-wiki` | ✅ `/loop` | Full experience, all features |
-| Cursor | `AGENTS.md` | ❌ chat only | ❌ | IDE-integrated workflow |
-| GitHub Copilot | `.github/copilot-instructions.md` | ❌ chat only | ❌ | VS Code users |
-| Windsurf | `AGENTS.md` | ❌ chat only | ❌ | VS Code alternative |
-| Gemini CLI | `GEMINI.md` | ❌ chat only | via cron | Google ecosystem |
-| Codex CLI | `AGENTS.md` | ❌ chat only | via cron | OpenAI preference |
-| Aider | `CLAUDE.md` | ❌ explicit | via cron | Terminal-only |
-
-> All tools use the same `raw/`, `wiki/`, `outputs/` folder structure. The AI config file tells each tool how to operate — same content, different filenames.
-
----
-
-## Auto-Run Without Claude Code
-
-For tools without `/loop`, use your system scheduler.
-
-**Windows — Task Scheduler** (run once as Admin):
-```powershell
-powershell -ExecutionPolicy Bypass -File "scripts/setup-scheduler.ps1"
-```
-
-**macOS / Linux — crontab:**
-```bash
-# Claude Code (headless)
-0 */2 * * * cd /path/to/my-wiki && claude --print "/llm-wiki run" >> outputs/auto-run.log 2>&1
-
-# Codex
-0 */2 * * * cd /path/to/my-wiki && codex "Read AGENTS.md and run full cycle" >> outputs/auto-run.log 2>&1
-
-# Gemini CLI
-0 */2 * * * cd /path/to/my-wiki && gemini "Read GEMINI.md and run full cycle" >> outputs/auto-run.log 2>&1
-```
+A good habit: run it at the start of a session, or after clipping a batch of articles. Runs with no new sources skip fast and cost little.
 
 ---
 
@@ -259,9 +121,9 @@ powershell -ExecutionPolicy Bypass -File "scripts/setup-scheduler.ps1"
 │ discover │  ingest  │  query   │      lint        │
 │ (find)   │ (process)│ (answer) │  (health check)  │
 ├──────────┴──────────┴──────────┴─────────────────┤
-│   raw/        │  config.yaml   │   CLAUDE.md      │
-│  (sources)    │  (settings)    │   (schema/rules) │
-└───────────────┴────────────────┴──────────────────┘
+│  raw/      │ config.yaml │ .cursor/ (skill + rule) │
+│ (sources)  │ (settings)  │ (commands + schema)     │
+└────────────┴─────────────┴─────────────────────────┘
 ```
 
 **Main flow:** `discover` → `raw/` → `ingest` → `wiki/` → `query` → `outputs/`
@@ -341,11 +203,9 @@ Configure `config.yaml` with topics, Reddit subreddits, GitHub orgs, and RSS fee
 
 ```
 my-wiki/
-├── CLAUDE.md                    ← Schema + rules for Claude Code
-├── AGENTS.md                    ← Schema + rules for Cursor, Codex, Windsurf, Aider
-├── GEMINI.md                    ← Schema + rules for Gemini CLI (copy of AGENTS.md)
-├── .github/
-│   └── copilot-instructions.md  ← Schema for GitHub Copilot
+├── .cursor/
+│   ├── skills/llm-wiki/SKILL.md  ← The /llm-wiki skill (workflows)
+│   └── rules/llm-wiki.mdc        ← Schema + golden rules (always-on)
 ├── config.yaml                  ← Your topics, feeds, schedule
 ├── config.example.yaml          ← Template to start from
 ├── wiki-viewer.html             ← Browser-based wiki viewer
@@ -370,12 +230,10 @@ my-wiki/
 │   └── syntheses/               ← Analysis, comparisons, rankings
 │
 ├── outputs/                     ← Query results, reports, battlecards, briefs
-├── .discoveries/                ← Auto-discovery metadata
-│   ├── feeds.json               ← Sources being tracked
-│   ├── gaps.json                ← Knowledge gaps to fill
-│   └── history.json             ← Processed sources (dedup)
-│
-└── skills/llm-wiki/SKILL.md     ← Claude Code skill definition
+└── .discoveries/                ← Auto-discovery metadata
+    ├── feeds.json               ← Sources being tracked
+    ├── gaps.json                ← Knowledge gaps to fill
+    └── history.json             ← Processed sources (dedup)
 ```
 
 ---
@@ -410,7 +268,7 @@ feeds:
 
 schedule:
   run:
-    loop_interval: "1h"   # For /loop in Claude Code
+    suggested_cadence: "1h"   # Reminder only — re-run /llm-wiki run manually
 ```
 
 → See `config.example.yaml` for the full reference with all options.
@@ -435,20 +293,17 @@ schedule:
 | `competitive-brief "Name"` | Battlecard 1-pager for a specific competitor |
 | `interview-prep "Company"` | Interview prep 1-pager for a target company |
 
-For tools without slash commands, use the equivalent natural language prompt:
-```
-Read CLAUDE.md (or AGENTS.md). Then [describe what you want].
-```
+In Cursor, invoke any of these by typing `/llm-wiki <command>` in Agent chat (e.g. `/llm-wiki query "..."`). The schema rule loads automatically, so you can also just describe what you want in plain language.
 
 ---
 
 ## FAQ
 
 **What AI model do I need?**
-Any capable model with tool use (web search, file read/write). Claude Sonnet/Opus recommended. Works with GPT-4o, Gemini 1.5 Pro, and others via their respective CLI tools.
+Use Cursor with any capable model that has tool use (web search, file read/write). Larger frontier models give the best ingest/synthesis quality.
 
 **How much does it cost to run?**
-A typical `/llm-wiki run` cycle (discover + ingest 5 sources + lint) costs $0.10–0.40 depending on wiki size and source length. Running every 2 hours = ~$50/month.
+A typical `/llm-wiki run` cycle (discover + ingest 5 sources + lint) costs $0.10–0.40 depending on wiki size and source length. Since you re-run manually, you only pay for the runs you trigger.
 
 **My wiki is getting large. How do I query it efficiently?**
 The skill reads `wiki/INDEX.md` first to find relevant pages, then reads only those. Even large wikis (500+ pages) query efficiently because you never load everything at once.
@@ -460,7 +315,7 @@ Yes — put the wiki folder in a shared Git repo. Each team member runs ingest o
 The query and ingest commands only use information from your `raw/` sources. They cannot add claims not supported by your sources. If something is uncertain, the wiki page will say so.
 
 **Can I write in a language other than English?**
-Yes. Set `wiki.language` in `config.yaml`. The LLM will write all wiki content in that language while keeping file names and frontmatter in English.
+Yes. Set `wiki.language` in `config.yaml`. The AI will write all wiki content in that language while keeping file names and frontmatter in English. (The bundled skill and rule are written in Vietnamese, matching the default.)
 
 ---
 
@@ -468,7 +323,7 @@ Yes. Set `wiki.language` in `config.yaml`. The LLM will write all wiki content i
 
 - Original pattern: [Andrej Karpathy — LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)
 - Inspiration: [Nick Spisak — How to Build Your Second Brain](https://x.com/NickSpisak_/status/2040448463540830705)
-- Built for: [Claude Code](https://claude.ai/code) (Anthropic) + compatible with all major AI coding assistants
+- Built for: [Cursor](https://cursor.com) — packaged as a Cursor skill + rule
 - Wiki viewer: [Obsidian](https://obsidian.md/)
 
 ## License

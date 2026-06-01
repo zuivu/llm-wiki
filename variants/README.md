@@ -76,7 +76,7 @@ Each variant extends the base llm-wiki with:
 | File | Purpose |
 |------|---------|
 | `config.yaml` | Pre-tuned topics, feeds, discovery settings |
-| `CLAUDE.md` | Schema extensions (new entity/concept types) |
+| `schema-extension.md` | Schema extensions (new entity/concept types) |
 | `sample-data/` | Ready-to-ingest demo files |
 | `README.md` | Use case guide with examples |
 
@@ -86,7 +86,7 @@ The `setup` command handles everything:
 /llm-wiki setup <name>
   ↓
 Copy config.yaml → wiki root
-Merge CLAUDE.md schema extensions
+Merge schema-extension.md into .cursor/rules/llm-wiki.mdc
 Copy sample-data → raw/articles/
 Run ingest automatically
 Print "Wiki ready" + suggested queries
@@ -100,7 +100,7 @@ Have a use case that works well? Contributions welcome.
 
 A good variant needs:
 1. `config.yaml` — tuned for the domain
-2. `CLAUDE.md` — any new entity/concept types needed
+2. `schema-extension.md` — any new entity/concept types needed
 3. `sample-data/` — 3-5 anonymized example files that demonstrate the use case
 4. `README.md` — tagline, demo output, setup steps, example queries
 

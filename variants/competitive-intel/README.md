@@ -116,13 +116,13 @@ Then: `/llm-wiki ingest`
 
 The wiki auto-searches for new competitor news, pricing pages, job postings, and reviews. Ingests and updates competitor pages automatically.
 
-### Step 4 — Schedule auto-updates
+### Step 4 — Re-run periodically
 
 ```bash
-/loop 6h /llm-wiki run
+/llm-wiki run
 ```
 
-Every 6 hours: discover → ingest → lint. You get change alerts when something important shifts.
+Re-run when you want fresh intel: discover → ingest → lint. You get change alerts when something important shifts.
 
 ### Step 5 — Generate battlecards
 

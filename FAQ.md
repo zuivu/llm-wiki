@@ -26,7 +26,7 @@ Khi wiki quá lớn, Karpathy đề xuất dùng [qmd](https://github.com/tobi/q
 
 ## 2. Schema thay đổi theo thời gian thì versioning thế nào?
 
-**Schema (CLAUDE.md) là file sống** — bạn và LLM cùng phát triển nó. Karpathy nói: "You and the LLM co-evolve this over time as you figure out what works for your domain."
+**Schema (`.cursor/rules/llm-wiki.mdc`) là file sống** — bạn và LLM cùng phát triển nó. Karpathy nói: "You and the LLM co-evolve this over time as you figure out what works for your domain."
 
 Cách handle:
 
@@ -45,7 +45,7 @@ Wiki chỉ là folder markdown files. Dùng **git** để version control:
 ```bash
 cd llm-wiki
 git init
-git add wiki/ CLAUDE.md config.yaml
+git add wiki/ .cursor/ config.yaml
 git commit -m "wiki snapshot v1"
 ```
 
@@ -53,7 +53,7 @@ Muốn quay lại schema cũ? `git checkout` là xong. Karpathy cũng nói: "The
 
 **d) Raw sources luôn bất biến**
 
-Dù schema thay đổi, `raw/` không bao giờ bị sửa. Worst case: xóa toàn bộ `wiki/`, sửa CLAUDE.md, chạy `/llm-wiki run` → LLM rebuild wiki từ đầu theo schema mới. Không mất data.
+Dù schema thay đổi, `raw/` không bao giờ bị sửa. Worst case: xóa toàn bộ `wiki/`, sửa `.cursor/rules/llm-wiki.mdc`, chạy `/llm-wiki run` → LLM rebuild wiki từ đầu theo schema mới. Không mất data.
 
 ---
 
@@ -124,7 +124,7 @@ Mỗi `/llm-wiki run` cycle (discover + ingest + lint) tốn khoảng **30K-80K 
 | Mỗi 1 giờ | 24 | 720K-2M tokens |
 | Mỗi 2 giờ | 12 | 360K-1M tokens |
 
-Khuyến nghị: `/loop 1h` khi đang làm việc (dùng chung session, không tốn thêm), Task Scheduler 2h làm fallback.
+Cursor không có background loop — chạy lại `/llm-wiki run` thủ công khi cần cập nhật. Bạn chỉ tốn token cho những lần thực sự chạy.
 
 Nếu run mà không có nguồn mới → hệ thống skip nhanh, tốn rất ít tokens.
 
@@ -143,15 +143,13 @@ Karpathy cũng đề cập use case team: "An internal wiki maintained by LLMs, 
 
 ---
 
-## 6. Có thể dùng model khác ngoài Claude không?
+## 6. Có thể dùng model khác ngoài Cursor không?
 
-Hiện tại SKILL.md được viết cho **Claude Code**. Nhưng pattern LLM Wiki là model-agnostic:
+Bản này được đóng gói cho **Cursor** (skill `.cursor/skills/llm-wiki/` + rule `.cursor/rules/llm-wiki.mdc`). Nhưng pattern LLM Wiki là model-agnostic — wiki chỉ là folder markdown.
 
-- **OpenAI Codex**: dùng AGENTS.md thay CLAUDE.md
-- **Cursor**: dùng .cursorrules
-- **Gemini CLI**: tương tự
+Muốn dùng agent/tool khác? Cursor skill theo chuẩn **Agent Skills** mở (cùng format `SKILL.md`), nên nhiều tool đọc được trực tiếp. Với tool không hỗ trợ skill, chỉ cần đưa nội dung `.cursor/rules/llm-wiki.mdc` (schema) + `.cursor/skills/llm-wiki/SKILL.md` (workflows) vào context của agent đó.
 
-Karpathy nói: "This is an idea file, designed to be copy pasted to your own LLM Agent." Bạn chỉ cần adapt SKILL.md cho agent khác.
+Karpathy nói: "This is an idea file, designed to be copy pasted to your own LLM Agent."
 
 ---
 

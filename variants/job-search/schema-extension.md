@@ -1,6 +1,6 @@
 # Job Search Intel Wiki — Schema Extensions
 
-> Extends the base CLAUDE.md schema with job search entity types.
+> Extends the base schema in `.cursor/rules/llm-wiki.mdc` with job search entity types.
 > Merged automatically by: /llm-wiki setup job-search
 
 ## Additional Entity Types

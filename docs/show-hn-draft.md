@@ -39,15 +39,13 @@ RAG re-retrieves fresh every query. This compiles knowledge once and maintains i
 
 3. **job-search** — Accumulate company research, JDs, Glassdoor threads, Reddit discussion. `/interview-prep "Stripe"` synthesizes everything into a prep 1-pager. Includes sample data for Stripe and Anthropic.
 
-**Works with multiple AI tools:**
+**Built for Cursor:**
 
-- Claude Code: `/llm-wiki run` (slash command, supports `/loop 1h` for auto-updating)
-- Cursor / Windsurf: reads `AGENTS.md` automatically
-- Gemini CLI: `gemini "Read GEMINI.md and run full cycle"`
-- GitHub Copilot: reads `.github/copilot-instructions.md` automatically
-- Codex CLI, Aider, Continue.dev: all supported
+- Ships as a Cursor skill (`.cursor/skills/llm-wiki/`) — type `/llm-wiki run` in Agent chat.
+- Schema & rules load automatically via an always-on rule (`.cursor/rules/llm-wiki.mdc`).
+- No install: clone the repo, open in Cursor, and the skill is auto-discovered.
 
-**Cost:** A typical run (discover 5 sources + ingest + lint) costs $0.10–0.40 with Claude Sonnet. Running every 2 hours = ~$50/month. Or run manually when you have new stuff.
+**Cost:** A typical run (discover 5 sources + ingest + lint) costs $0.10–0.40 with a capable model. Re-run manually whenever you have new stuff.
 
 **GitHub:** [github.com/mduongvandinh/llm-wiki](https://github.com/mduongvandinh/llm-wiki)
 

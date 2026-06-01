@@ -3,14 +3,20 @@ name: llm-wiki
 description: Xây dựng và duy trì knowledge base cá nhân theo pattern LLM Wiki (Karpathy). Hỗ trợ init, ingest, query, lint, discover, run, digest, pain-rank, setup, book-summary, competitive-brief, interview-prep.
 ---
 
-# LLM Wiki — Claude Code Skill
+# LLM Wiki — Cursor Skill
 
-Hệ thống knowledge base cá nhân. LLM xây dựng và duy trì wiki từ nguồn thô.
+Hệ thống knowledge base cá nhân. Agent xây dựng và duy trì wiki từ nguồn thô.
 Dựa trên pattern của Andrej Karpathy, mở rộng với auto-discovery.
+
+> Schema & quy tắc nền (always-on) nằm ở `.cursor/rules/llm-wiki.mdc` — đã tự động load trong mọi Agent chat. Skill này chứa workflows chi tiết cho từng command.
+
+## Cách gọi
+
+Gõ `/llm-wiki` trong Cursor Agent chat, kèm sub-command và argument ở phần text phía sau — ví dụ `/llm-wiki ingest` hoặc `/llm-wiki query "So sánh RAG vs Wiki"`. Parse text sau `/llm-wiki` để xác định sub-command.
 
 ## Sub-commands
 
-Skill này hỗ trợ các sub-commands sau. Parse argument đầu tiên để xác định command:
+Skill này hỗ trợ các sub-commands sau:
 
 | Command | Mô tả | Ví dụ |
 |---------|-------|-------|
@@ -36,18 +42,18 @@ Nếu không có sub-command → hiển thị trạng thái và hỏi user muố
 WIKI_ROOT = <current working directory>
 ```
 
-Xác định WIKI_ROOT bằng cách tìm folder chứa CLAUDE.md + config.yaml + wiki/ + raw/. Thường là thư mục project hiện tại.
+Xác định WIKI_ROOT bằng cách tìm folder chứa `.cursor/rules/llm-wiki.mdc` + config.yaml + wiki/ + raw/. Thường là thư mục project hiện tại.
 
-Luôn đọc `WIKI_ROOT/CLAUDE.md` trước khi thực hiện bất kỳ command nào — đó là schema quy định mọi quy tắc.
+Schema & quy tắc nằm trong rule `.cursor/rules/llm-wiki.mdc` (đã always-on). Đọc thêm `config.yaml` trước khi thực hiện bất kỳ command nào.
 
 ## Command: init
 
 **Mục đích:** Khởi tạo wiki mới hoặc thêm topic mới vào wiki hiện tại.
 
 **Quy trình:**
-1. Đọc `CLAUDE.md` và `config.yaml`
+1. Đọc `.cursor/rules/llm-wiki.mdc` và `config.yaml`
 2. Nếu argument là topic mới → thêm vào `config.yaml` → topics
-3. Nếu wiki chưa có folder structure → tạo theo CLAUDE.md
+3. Nếu wiki chưa có folder structure → tạo theo schema trong rule
 4. Ghi LOG.md
 
 **Ví dụ:**
@@ -62,7 +68,7 @@ Luôn đọc `WIKI_ROOT/CLAUDE.md` trước khi thực hiện bất kỳ command
 **Mục đích:** Xử lý mọi file mới/chưa xử lý trong `raw/`.
 
 **Quy trình:**
-1. Đọc `CLAUDE.md` (schema & quy tắc)
+1. Áp dụng schema & quy tắc trong `.cursor/rules/llm-wiki.mdc`
 2. Đọc `.discoveries/history.json` → lấy danh sách đã xử lý
 3. Scan `raw/` → tìm file chưa có trong history
 4. Với mỗi file mới:
@@ -348,7 +354,7 @@ Lưu vào: `outputs/pain-rank-YYYY-MM-DD.md`
 **Quy trình:**
 1. Kiểm tra `WIKI_ROOT/variants/<variant-name>/` tồn tại
 2. Nếu `config.yaml` chưa có → copy `variants/<variant-name>/config.yaml` vào `WIKI_ROOT/`
-3. Đọc `variants/<variant-name>/CLAUDE.md` → merge schema extensions vào `WIKI_ROOT/CLAUDE.md`
+3. Đọc `variants/<variant-name>/schema-extension.md` → merge schema extensions vào `.cursor/rules/llm-wiki.mdc`
 4. Tạo folder structure đầy đủ nếu chưa có: `raw/`, `wiki/entities/`, `wiki/concepts/`, `wiki/sources/`, `wiki/syntheses/`, `outputs/`, `.discoveries/`
 5. Copy `variants/<variant-name>/sample-data/*` → `WIKI_ROOT/raw/articles/`
 6. Chạy `ingest` tự động trên sample data vừa copy
@@ -358,7 +364,7 @@ Lưu vào: `outputs/pain-rank-YYYY-MM-DD.md`
 ```
 Setting up book-companion variant...
 ✓ Config copied → config.yaml
-✓ Schema extensions merged → CLAUDE.md
+✓ Schema extensions merged → .cursor/rules/llm-wiki.mdc
 ✓ Folder structure created
 ✓ Sample data: 3 files → raw/articles/
 ✓ Ingest complete: 12 wiki pages created
@@ -621,4 +627,4 @@ detected: YYYY-MM-DD
 - Nếu WebFetch/WebSearch fail → ghi lỗi vào LOG.md, skip nguồn đó, tiếp tục
 - Nếu file raw không đọc được (binary, corrupted) → skip, ghi LOG
 - Nếu wiki quá lớn cho context → đọc INDEX.md trước, chỉ đọc trang liên quan
-- Nếu config.yaml thiếu field → dùng giá trị mặc định trong CLAUDE.md
+- Nếu config.yaml thiếu field → dùng giá trị mặc định trong `.cursor/rules/llm-wiki.mdc`
