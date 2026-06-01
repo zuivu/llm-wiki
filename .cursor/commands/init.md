@@ -4,7 +4,7 @@ Initialize a new wiki or add a new topic. The text after the command is the topi
 
 ## Procedure
 
-1. Read `CLAUDE.md`/`AGENTS.md` and `config.yaml`.
+1. Read `AGENTS.md` (and `.cursor/rules/llm-wiki.mdc`) and `config.yaml`.
 2. If the argument is a new topic → add it to `config.yaml → topics` (auto-generate keywords).
 3. If the wiki has no folder structure yet → create it: `raw/`, `wiki/entities/`, `wiki/concepts/`, `wiki/sources/`, `wiki/syntheses/`, `outputs/`, `.discoveries/`, plus `wiki/INDEX.md` and `wiki/LOG.md`.
 4. Append to `wiki/LOG.md`.

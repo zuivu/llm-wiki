@@ -26,7 +26,7 @@ Khi wiki quá lớn, Karpathy đề xuất dùng [qmd](https://github.com/tobi/q
 
 ## 2. Schema thay đổi theo thời gian thì versioning thế nào?
 
-**Schema (CLAUDE.md) là file sống** — bạn và LLM cùng phát triển nó. Karpathy nói: "You and the LLM co-evolve this over time as you figure out what works for your domain."
+**Schema (AGENTS.md) là file sống** — bạn và LLM cùng phát triển nó. Karpathy nói: "You and the LLM co-evolve this over time as you figure out what works for your domain."
 
 Cách handle:
 
@@ -36,7 +36,7 @@ Wiki pages cũ vẫn hoạt động. Lint sẽ phát hiện pages không đúng 
 
 **b) Schema thay đổi lớn** (đổi cấu trúc thư mục, thay đổi categories)
 
-Chạy `/llm-wiki run` với schema mới — LLM sẽ recompile wiki, di chuyển pages, cập nhật cross-links. Đây là lý do config.yaml có `recompile: weekly`.
+Chạy `/run` với schema mới — LLM sẽ recompile wiki, di chuyển pages, cập nhật cross-links. Đây là lý do config.yaml có `recompile: weekly`.
 
 **c) Versioning thực tế**
 
@@ -45,7 +45,7 @@ Wiki chỉ là folder markdown files. Dùng **git** để version control:
 ```bash
 cd llm-wiki
 git init
-git add wiki/ CLAUDE.md config.yaml
+git add wiki/ AGENTS.md config.yaml
 git commit -m "wiki snapshot v1"
 ```
 
@@ -53,7 +53,7 @@ Muốn quay lại schema cũ? `git checkout` là xong. Karpathy cũng nói: "The
 
 **d) Raw sources luôn bất biến**
 
-Dù schema thay đổi, `raw/` không bao giờ bị sửa. Worst case: xóa toàn bộ `wiki/`, sửa CLAUDE.md, chạy `/llm-wiki run` → LLM rebuild wiki từ đầu theo schema mới. Không mất data.
+Dù schema thay đổi, `raw/` không bao giờ bị sửa. Worst case: xóa toàn bộ `wiki/`, sửa AGENTS.md, chạy `/run` → LLM rebuild wiki từ đầu theo schema mới. Không mất data.
 
 ---
 
@@ -72,12 +72,12 @@ raw/
     confluence-feature-xyz.md
 ```
 
-Rồi chạy `/llm-wiki ingest`. LLM chỉ tổng hợp từ nội dung bạn cung cấp.
+Rồi chạy `/ingest`. LLM chỉ tổng hợp từ nội dung bạn cung cấp.
 
 Khi query, ghi rõ:
 
 ```
-/llm-wiki query "Giải thích feature ABC — chỉ dựa trên tài liệu nội bộ"
+/query "Giải thích feature ABC — chỉ dựa trên tài liệu nội bộ"
 ```
 
 Wiki rule đã có sẵn: "Trả lời DỰA TRÊN WIKI, không dùng kiến thức bên ngoài."
@@ -97,7 +97,7 @@ Lúc này hệ thống chỉ xử lý file bạn bỏ vào `raw/` — không bao
 Workflow:
 
 ```
-Export Confluence → bỏ vào raw/notes/ → /llm-wiki ingest → /llm-wiki query "..."
+Export Confluence → bỏ vào raw/notes/ → /ingest → /query "..."
 ```
 
 ### Cách 3: Kết nối Confluence qua MCP (nâng cao)
@@ -105,7 +105,7 @@ Export Confluence → bỏ vào raw/notes/ → /llm-wiki ingest → /llm-wiki qu
 Nếu dùng Atlassian Cloud, có thể kết nối Confluence MCP server — LLM đọc trực tiếp mà không cần export thủ công:
 
 ```
-Confluence → MCP Server → Claude Code → LLM Wiki ingest
+Confluence → MCP Server → Cursor → LLM Wiki ingest
 ```
 
 Cách này phức tạp hơn và cần cấu hình MCP connector.
@@ -116,7 +116,7 @@ Cách này phức tạp hơn và cần cấu hình MCP connector.
 
 ## 4. Chi phí token chạy tự động có tốn không?
 
-Mỗi `/llm-wiki run` cycle (discover + ingest + lint) tốn khoảng **30K-80K tokens** tùy số nguồn mới.
+Mỗi `/run` cycle (discover + ingest + lint) tốn khoảng **30K-80K tokens** tùy số nguồn mới.
 
 | Tần suất | Lần/ngày | Token ước tính/ngày |
 |---|---|---|
@@ -124,7 +124,7 @@ Mỗi `/llm-wiki run` cycle (discover + ingest + lint) tốn khoảng **30K-80K 
 | Mỗi 1 giờ | 24 | 720K-2M tokens |
 | Mỗi 2 giờ | 12 | 360K-1M tokens |
 
-Khuyến nghị: `/loop 1h` khi đang làm việc (dùng chung session, không tốn thêm), Task Scheduler 2h làm fallback.
+Cursor chạy tương tác (không có auto-loop). Khuyến nghị: chạy `/run` thủ công khi cần, hoặc lên lịch định kỳ bằng OS scheduler (cron / Task Scheduler) — xem [README → Auto-Run](README.md#auto-run). Cadence gợi ý: 1-2 giờ/lần.
 
 Nếu run mà không có nguồn mới → hệ thống skip nhanh, tốn rất ít tokens.
 
@@ -143,15 +143,15 @@ Karpathy cũng đề cập use case team: "An internal wiki maintained by LLMs, 
 
 ---
 
-## 6. Có thể dùng model khác ngoài Claude không?
+## 6. Repo này hoạt động thế nào trong Cursor?
 
-Hiện tại SKILL.md được viết cho **Claude Code**. Nhưng pattern LLM Wiki là model-agnostic:
+Toàn bộ schema và workflow được đóng gói cho Cursor:
 
-- **OpenAI Codex**: dùng AGENTS.md thay CLAUDE.md
-- **Cursor**: dùng .cursorrules
-- **Gemini CLI**: tương tự
+- **`.cursor/rules/llm-wiki.mdc`**: rule luôn bật (always-on) — Cursor tự nạp schema, golden rules, page formats vào context.
+- **`.cursor/commands/`**: slash commands cho mọi workflow (`/run`, `/ingest`, `/query`, `/lint`, `/discover`, `/setup`, `/digest`, `/pain-rank`, `/book-summary`, `/competitive-brief`, `/interview-prep`, …).
+- **`AGENTS.md`**: spec chi tiết cho từng workflow (Cursor cũng đọc file này).
 
-Karpathy nói: "This is an idea file, designed to be copy pasted to your own LLM Agent." Bạn chỉ cần adapt SKILL.md cho agent khác.
+Pattern LLM Wiki vốn là model-agnostic ("This is an idea file, designed to be copy pasted to your own LLM Agent" — Karpathy), nhưng repo này được tinh gọn riêng cho Cursor. Muốn dùng tool khác thì copy `AGENTS.md` sang file mà tool đó tự đọc.
 
 ---
 

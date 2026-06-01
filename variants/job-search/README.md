@@ -21,7 +21,7 @@ Concepts (4):   Distributed Systems Prep, PM Interview Framework,
 
 **Before a Stripe interview:**
 ```
-/llm-wiki interview-prep "Stripe"
+/interview-prep "Stripe"
 
 → # Interview Prep: Stripe
   [One-liner]: Payment infrastructure for the internet (~$50B, pre-IPO)
@@ -64,14 +64,14 @@ Concepts (4):   Distributed Systems Prep, PM Interview Framework,
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/mduongvandinh/llm-wiki my-job-search
+git clone https://github.com/mduongvandinh/my-job-search
 cd my-job-search
 
 # 2. Set up job-search variant (includes Stripe + Anthropic sample data)
-/llm-wiki setup job-search
+/setup job-search
 
 # 3. Get your first interview prep
-/llm-wiki interview-prep "Stripe"
+/interview-prep "Stripe"
 ```
 
 ---
@@ -114,7 +114,7 @@ company: "Google"
 ### Step 3 — Ingest and build the wiki
 
 ```bash
-/llm-wiki ingest
+/ingest
 ```
 
 Wiki builds company pages, role pages, and interview process pages automatically.
@@ -122,7 +122,7 @@ Wiki builds company pages, role pages, and interview process pages automatically
 ### Step 4 — Let it discover more
 
 ```bash
-/llm-wiki run
+/run
 ```
 
 Auto-discovers recent news about your target companies, Reddit interview experiences, and community intel.
@@ -131,7 +131,7 @@ Auto-discovers recent news about your target companies, Reddit interview experie
 
 ```bash
 # Night before the interview:
-/llm-wiki interview-prep "Google"
+/interview-prep "Google"
 # → Saved to outputs/interview-prep-google-2026-04-14.md
 ```
 
@@ -141,25 +141,25 @@ Auto-discovers recent news about your target companies, Reddit interview experie
 
 | Command | Description |
 |---------|-------------|
-| `/llm-wiki setup job-search` | One-time setup with sample data |
-| `/llm-wiki ingest` | Process new JDs and research files |
-| `/llm-wiki run` | Full cycle: discover + ingest + lint |
-| `/llm-wiki interview-prep "Company"` | Generate 1-pager interview prep |
-| `/llm-wiki query "..."` | Ask anything about your target companies |
-| `/llm-wiki digest` | Daily summary of new intel found |
-| `/llm-wiki status` | See coverage for each target company |
+| `/setup job-search` | One-time setup with sample data |
+| `/ingest` | Process new JDs and research files |
+| `/run` | Full cycle: discover + ingest + lint |
+| `/interview-prep "Company"` | Generate 1-pager interview prep |
+| `/query "..."` | Ask anything about your target companies |
+| `/digest` | Daily summary of new intel found |
+| `/status` | See coverage for each target company |
 
 ---
 
 ## Example Queries That Work Great
 
 ```bash
-/llm-wiki interview-prep "Stripe"
-/llm-wiki query "How does Stripe interview process compare to Anthropic?"
-/llm-wiki query "Which of my target companies has the best work-life balance?"
-/llm-wiki query "What's the typical take-home assignment at these companies?"
-/llm-wiki query "Compare compensation packages across all my targets"
-/llm-wiki query "What technical topics should I focus on for infrastructure roles?"
+/interview-prep "Stripe"
+/query "How does Stripe interview process compare to Anthropic?"
+/query "Which of my target companies has the best work-life balance?"
+/query "What's the typical take-home assignment at these companies?"
+/query "Compare compensation packages across all my targets"
+/query "What technical topics should I focus on for infrastructure roles?"
 ```
 
 ---
@@ -172,7 +172,7 @@ Update each company's `application_status` in `config.yaml` or in the company en
 researching → applied → interviewing → offer → accepted/rejected
 ```
 
-Run `/llm-wiki status` to see a dashboard of all companies and their stages.
+Run `/status` to see a dashboard of all companies and their stages.
 
 ---
 
@@ -188,7 +188,7 @@ Replace with your actual targets to get started.
 
 ## Privacy Note
 
-Your job search data is 100% local. Nothing is uploaded anywhere. The wiki lives on your machine, used only by Claude Code locally.
+Your job search data is 100% local. Nothing is uploaded anywhere. The wiki lives on your machine, used only by Cursor locally.
 
 ---
 
