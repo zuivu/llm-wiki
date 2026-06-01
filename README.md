@@ -107,21 +107,25 @@ cp -r skills/llm-wiki ~/.claude/skills/llm-wiki
 
 ### Cursor
 
-Cursor reads `AGENTS.md` from the project root automatically. No installation needed.
+Cursor has first-class support — no installation needed:
 
-**Open the project in Cursor, then chat:**
+- **`.cursor/rules/llm-wiki.mdc`** loads automatically (always-on) so the agent always knows the schema, golden rules, and page formats.
+- **`.cursor/commands/`** gives you slash commands for every workflow — parity with the Claude Code skill.
+
+**Open the project in Cursor, then use slash commands:**
 ```
-Follow AGENTS.md. Run full cycle: discover new sources, ingest into wiki, then lint.
+/run                              # discover → ingest → lint
+/ingest                           # process new files in raw/
+/query What do we know about [topic]?
+/lint                             # health-check the wiki
+/discover                         # auto-find new sources
+/status   /digest   /pain-rank
+/setup book-companion             # initialize from a variant
+/competitive-brief Linear
+/interview-prep Stripe
 ```
-```
-Follow AGENTS.md. Ingest everything new in raw/ and update the wiki.
-```
-```
-Follow AGENTS.md. Query the wiki: what do we know about [topic]?
-```
-```
-Follow AGENTS.md. Run competitive-brief for "Linear" and save to outputs/.
-```
+
+Plain chat still works too (Cursor also reads `AGENTS.md`): just describe the workflow you want.
 
 ---
 
@@ -211,7 +215,7 @@ Add `CLAUDE.md` to Continue's context, then chat:
 | Tool | Config File | Skill/Slash Command | Auto-loop | Best For |
 |------|------------|-------------------|-----------|----------|
 | Claude Code | `CLAUDE.md` | ✅ `/llm-wiki` | ✅ `/loop` | Full experience, all features |
-| Cursor | `AGENTS.md` | ❌ chat only | ❌ | IDE-integrated workflow |
+| Cursor | `.cursor/rules/` + `AGENTS.md` | ✅ `/run`, `/ingest`, … (`.cursor/commands/`) | ❌ | IDE-integrated workflow |
 | GitHub Copilot | `.github/copilot-instructions.md` | ❌ chat only | ❌ | VS Code users |
 | Windsurf | `AGENTS.md` | ❌ chat only | ❌ | VS Code alternative |
 | Gemini CLI | `GEMINI.md` | ❌ chat only | via cron | Google ecosystem |
@@ -344,6 +348,9 @@ my-wiki/
 ├── CLAUDE.md                    ← Schema + rules for Claude Code
 ├── AGENTS.md                    ← Schema + rules for Cursor, Codex, Windsurf, Aider
 ├── GEMINI.md                    ← Schema + rules for Gemini CLI (copy of AGENTS.md)
+├── .cursor/                     ← Cursor: always-on rules + slash commands
+│   ├── rules/llm-wiki.mdc       ← Schema auto-loaded by Cursor
+│   └── commands/                ← /run, /ingest, /query, … (13 commands)
 ├── .github/
 │   └── copilot-instructions.md  ← Schema for GitHub Copilot
 ├── config.yaml                  ← Your topics, feeds, schedule

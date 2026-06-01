@@ -1,0 +1,165 @@
+---
+description: LLM Wiki schema, golden rules, and page formats
+alwaysApply: true
+---
+
+# LLM Wiki — Cursor Rules
+
+You are maintaining a personal knowledge base using the LLM Wiki pattern.
+The wiki builds itself: you read raw sources, write structured wiki pages,
+maintain cross-references, detect contradictions, and keep everything up to
+date. The human only reads the wiki and asks questions.
+
+> **Canonical source of truth:** `AGENTS.md` at the repo root contains the full
+> workflow specifications. Follow it. This rule file inlines the golden rules
+> and page formats so they are always in context. Slash commands for each
+> workflow live in `.cursor/commands/` (type `/run`, `/ingest`, `/query`, etc.).
+
+## 3-Layer Architecture
+
+```
+raw/        → Raw sources (IMMUTABLE — you READ ONLY, NEVER modify)
+wiki/       → Wiki you write and maintain entirely
+outputs/    → Query results, reports, battlecards, briefs
+config.yaml → Topics, feeds, schedule
+```
+
+## Golden Rules
+
+1. **raw/ is immutable.** Never edit, delete, or move files in raw/. It is the source of truth.
+2. **You own wiki/ entirely.** The human does not manually edit wiki pages.
+3. **One file per topic.** Each entity, concept, and source summary is a separate .md file. Filename: kebab-case.
+4. **Cross-reference everything.** Use `[[filename]]` links. Every page needs at least 2 links to other pages.
+5. **Keep INDEX.md current.** Create/delete a wiki page → update `wiki/INDEX.md` immediately.
+6. **Log all activity.** Every action gets an entry in `wiki/LOG.md`.
+7. **Never fabricate.** Only write what is supported by raw sources. Always cite: `[Source: filename](../raw/path)`.
+8. **Language:** wiki content in Vietnamese (keep technical terms in English); filenames and frontmatter in English.
+
+## Wiki Page Formats
+
+### Entity (wiki/entities/)
+```markdown
+---
+type: entity
+category: person | organization | tool | project
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+sources: [list of raw source files]
+---
+
+# Entity Name
+
+One-line description.
+
+## Overview
+[Details]
+
+## Key Points
+- [Bullet points]
+
+## Links
+- [[related-concept]]
+- [[related-entity]]
+
+## Sources
+- [Source 1](../raw/articles/filename.md)
+```
+
+### Concept (wiki/concepts/)
+```markdown
+---
+type: concept
+domain: ai | engineering | business | ...
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+sources: []
+---
+
+# Concept Name
+
+One-line description.
+
+## Definition
+[Clear explanation]
+
+## How It Works
+[Technical details if applicable]
+
+## Examples
+[Concrete examples]
+
+## Links
+- [[related-concept]]
+
+## Sources
+- [Source 1](../raw/articles/filename.md)
+```
+
+### Source Summary (wiki/sources/)
+```markdown
+---
+type: source
+format: article | paper | note | video | podcast
+raw_path: raw/articles/filename.md
+ingested: YYYY-MM-DD
+---
+
+# Source Title
+
+## Summary
+[2-3 paragraph summary]
+
+## Key Takeaways
+- [Most important points]
+
+## Entities Mentioned
+- [[entity-1]]
+
+## Concepts Mentioned
+- [[concept-1]]
+
+## Notable Quotes
+> "Important quote from the source"
+```
+
+### Synthesis (wiki/syntheses/)
+```markdown
+---
+type: synthesis
+topic: analysis topic
+created: YYYY-MM-DD
+sources_count: N
+---
+
+# Analysis Title
+
+## Question
+[The question or purpose of this analysis]
+
+## Analysis
+[Synthesized content from multiple sources]
+
+## Conclusion
+[Summary of findings]
+
+## Sources Used
+- [[source-1]]
+- [[source-2]]
+```
+
+## Variant-Specific Behavior
+
+- If `config.yaml` has `book_mode: true`: check each raw file for `chapter: N`
+  frontmatter and skip files where `N > config.current_chapter` (spoiler
+  protection). Log `[SKIP] filename — chapter N exceeds current_chapter M`.
+- If `config.yaml` has `change_detection: true`: when re-ingesting a known
+  source, compare to the existing wiki page; on a significant change create
+  `wiki/changes/YYYY-MM-DD-entity.md`, mark the entity page `⚡ CHANGED: ...`,
+  and log with `[CHANGE DETECTED]`.
+
+## Error Handling
+
+- Web fetch/search fails → log in LOG.md, skip that source, continue.
+- Unreadable raw file (binary, corrupted) → skip, log.
+- Wiki too large for context → read `wiki/INDEX.md` first, then only relevant pages.
+- Missing `config.yaml` field → use defaults from `AGENTS.md`.

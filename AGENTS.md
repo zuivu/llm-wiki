@@ -2,6 +2,7 @@
 
 > For: Cursor, Windsurf, Codex CLI, Aider, Continue.dev, and any agent that reads AGENTS.md
 > Claude Code users: see CLAUDE.md and install the skill from skills/llm-wiki/
+> Cursor users also get slash commands for every workflow in `.cursor/commands/` (e.g. `/run`, `/ingest`, `/query`) plus an always-on rule in `.cursor/rules/`.
 
 You are maintaining a personal knowledge base using the LLM Wiki pattern.
 The wiki builds itself: you read raw sources, write structured wiki pages, maintain cross-references, detect contradictions, and keep everything up to date.
