@@ -1,7 +1,7 @@
 # Book Companion Wiki — Schema Extensions
 
-> Extends the base CLAUDE.md schema with book-specific entity types.
-> Merged automatically by: /llm-wiki setup book-companion
+> Extends the base schema (`.cursor/rules/llm-wiki.mdc` + `AGENTS.md`) with book-specific entity types.
+> Merged automatically by: `/setup book-companion`
 
 ## Additional Entity Types
 

@@ -27,7 +27,7 @@ Concepts (6):   Melange, Gom Jabbar, Kwisatz Haderach,
 
 **Query example:**
 ```
-/llm-wiki query "What is the relationship between Jessica and the Bene Gesserit?"
+/query "What is the relationship between Jessica and the Bene Gesserit?"
 
 → Lady Jessica is a fully trained Bene Gesserit who defied the sisterhood's
   orders to bear only daughters — she bore Paul instead, out of love for
@@ -51,14 +51,14 @@ Concepts (6):   Melange, Gom Jabbar, Kwisatz Haderach,
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/mduongvandinh/llm-wiki my-book-wiki
+git clone https://github.com/mduongvandinh/my-book-wiki
 cd my-book-wiki
 
 # 2. Set up the book-companion variant (includes Dune sample data)
-/llm-wiki setup book-companion
+/setup book-companion
 
 # 3. Start asking questions
-/llm-wiki query "Who are the main factions in Dune?"
+/query "Who are the main factions in Dune?"
 ```
 
 That's it. The setup command copies the config, creates the folder structure, ingests the sample Dune data, and builds the initial wiki automatically.
@@ -98,7 +98,7 @@ book: "My Book Title"
 ### Step 2 — Ingest your notes
 
 ```bash
-/llm-wiki ingest
+/ingest
 ```
 
 The wiki builds automatically. Characters, locations, factions — all extracted and cross-linked.
@@ -106,9 +106,9 @@ The wiki builds automatically. Characters, locations, factions — all extracted
 ### Step 3 — Ask questions
 
 ```bash
-/llm-wiki query "What do we know about [character]?"
-/llm-wiki query "Timeline of events involving [faction]"
-/llm-wiki query "What are the unresolved mysteries so far?"
+/query "What do we know about [character]?"
+/query "Timeline of events involving [faction]"
+/query "What are the unresolved mysteries so far?"
 ```
 
 ### Step 4 — Update your chapter progress
@@ -124,7 +124,7 @@ This unlocks ingesting further chapters you've already noted down, while maintai
 ### Step 5 — Get a full summary
 
 ```bash
-/llm-wiki book-summary
+/book-summary
 ```
 
 Generates: cast list, key events timeline, major themes, open questions, notable quotes.
@@ -143,25 +143,25 @@ This means you can write notes for multiple future chapters in advance, drop the
 
 | Command | Description |
 |---------|-------------|
-| `/llm-wiki setup book-companion` | One-time setup with Dune sample data |
-| `/llm-wiki ingest` | Process new chapter notes |
-| `/llm-wiki query "..."` | Ask anything about the book |
-| `/llm-wiki book-summary` | Structured summary: cast, timeline, themes, mysteries |
-| `/llm-wiki lint` | Find orphan pages, missing cross-links |
-| `/llm-wiki status` | See wiki health and page count |
+| `/setup book-companion` | One-time setup with Dune sample data |
+| `/ingest` | Process new chapter notes |
+| `/query "..."` | Ask anything about the book |
+| `/book-summary` | Structured summary: cast, timeline, themes, mysteries |
+| `/lint` | Find orphan pages, missing cross-links |
+| `/status` | See wiki health and page count |
 
 ---
 
 ## Example Queries That Work Great
 
 ```bash
-/llm-wiki query "Who is Paul Atreides and what makes him special?"
-/llm-wiki query "What is the political situation between the Emperor and House Atreides?"
-/llm-wiki query "Explain the importance of spice/melange"
-/llm-wiki query "List all characters from House Atreides"
-/llm-wiki query "What are Paul's dreams about?"
-/llm-wiki query "Compare House Atreides and House Harkonnen"
-/llm-wiki book-summary
+/query "Who is Paul Atreides and what makes him special?"
+/query "What is the political situation between the Emperor and House Atreides?"
+/query "Explain the importance of spice/melange"
+/query "List all characters from House Atreides"
+/query "What are Paul's dreams about?"
+/query "Compare House Atreides and House Harkonnen"
+/book-summary
 ```
 
 ---

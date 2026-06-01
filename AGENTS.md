@@ -1,8 +1,8 @@
 # LLM Wiki — Agent Instructions
 
-> For: Cursor, Windsurf, Codex CLI, Aider, Continue.dev, and any agent that reads AGENTS.md
-> Claude Code users: see CLAUDE.md and install the skill from skills/llm-wiki/
-> Cursor users also get slash commands for every workflow in `.cursor/commands/` (e.g. `/run`, `/ingest`, `/query`) plus an always-on rule in `.cursor/rules/`.
+> For Cursor. The always-on schema lives in `.cursor/rules/llm-wiki.mdc`; this file
+> holds the detailed workflow specs. Slash commands for every workflow live in
+> `.cursor/commands/` (e.g. `/run`, `/ingest`, `/query`).
 
 You are maintaining a personal knowledge base using the LLM Wiki pattern.
 The wiki builds itself: you read raw sources, write structured wiki pages, maintain cross-references, detect contradictions, and keep everything up to date.
@@ -28,7 +28,7 @@ config.yaml → Topics, feeds, schedule
 
 ## How to Run Each Workflow
 
-When the user asks you to run the wiki, follow these workflows. Use natural language descriptions of what you're doing — you don't have a slash command, just execute the steps directly.
+When the user asks you to run the wiki, follow these workflows. They map to the slash commands in `.cursor/commands/` (e.g. `/run`, `/ingest`), but you can also execute the steps directly when asked in plain language.
 
 ### Run full cycle (discover → ingest → lint)
 

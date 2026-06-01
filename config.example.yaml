@@ -91,8 +91,8 @@ feeds:
 # ============================================================
 schedule:
   run:
-    loop_interval: "1h"      # For /loop when using Claude Code
-    fallback_interval: "2h"  # For Windows Task Scheduler (CLI)
+    loop_interval: "1h"      # Suggested cadence when running on a schedule
+    fallback_interval: "2h"  # Fallback cadence for scheduled runs
     max_sources: 5
 
   ingest:

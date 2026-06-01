@@ -9,7 +9,7 @@ Initialize the wiki from a prebuilt variant template in `variants/`. The text af
 1. Verify `variants/<variant-name>/` exists. If not → list available variants.
 2. If `config.yaml` does not exist → copy `variants/<variant-name>/config.yaml` to repo root.
    (If it already exists → ask before overwriting; default is NO.)
-3. Read `variants/<variant-name>/CLAUDE.md` → merge schema extensions into root `CLAUDE.md`.
+3. Read `variants/<variant-name>/AGENTS.md` → merge schema extensions into `AGENTS.md` (and reflect any new entity/concept types in `.cursor/rules/llm-wiki.mdc` so they stay always-on).
 4. Create full folder structure if missing: `raw/`, `wiki/entities/`, `wiki/concepts/`, `wiki/sources/`, `wiki/syntheses/`, `outputs/`, `.discoveries/`.
 5. Copy `variants/<variant-name>/sample-data/*` → `raw/articles/`.
 6. Run `/ingest` automatically on the copied sample data.

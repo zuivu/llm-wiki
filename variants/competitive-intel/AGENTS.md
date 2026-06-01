@@ -1,7 +1,7 @@
 # Competitive Intelligence Wiki — Schema Extensions
 
-> Extends the base CLAUDE.md schema with competitive intelligence entity types.
-> Merged automatically by: /llm-wiki setup competitive-intel
+> Extends the base schema (`.cursor/rules/llm-wiki.mdc` + `AGENTS.md`) with competitive intelligence entity types.
+> Merged automatically by: `/setup competitive-intel`
 
 ## Additional Entity Types
 

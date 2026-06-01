@@ -19,7 +19,7 @@ Market Maps (2): Engineering Tools, All-in-One Platforms
 
 **Get a battlecard:**
 ```
-/llm-wiki competitive-brief "Linear"
+/competitive-brief "Linear"
 
 → # Competitive Brief: Linear
   One-line: "Fast, opinionated PM for engineering teams"
@@ -61,14 +61,14 @@ Market Maps (2): Engineering Tools, All-in-One Platforms
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/mduongvandinh/llm-wiki my-intel-wiki
+git clone https://github.com/mduongvandinh/my-intel-wiki
 cd my-intel-wiki
 
 # 2. Set up competitive-intel variant (includes PM tools sample data)
-/llm-wiki setup competitive-intel
+/setup competitive-intel
 
 # 3. Get your first battlecard
-/llm-wiki competitive-brief "Linear"
+/competitive-brief "Linear"
 ```
 
 ---
@@ -106,28 +106,26 @@ competitor: "CompetitorX"
 [What customers complain about]
 ```
 
-Then: `/llm-wiki ingest`
+Then: `/ingest`
 
 ### Step 3 — Run discovery
 
 ```bash
-/llm-wiki run
+/run
 ```
 
 The wiki auto-searches for new competitor news, pricing pages, job postings, and reviews. Ingests and updates competitor pages automatically.
 
 ### Step 4 — Schedule auto-updates
 
-```bash
-/loop 6h /llm-wiki run
-```
+Cursor runs interactively, so schedule periodic runs with your OS scheduler (cron / Task Scheduler) invoking `/run` — see the main [README → Auto-Run](../../README.md#auto-run). Suggested cadence: every 6 hours.
 
-Every 6 hours: discover → ingest → lint. You get change alerts when something important shifts.
+Each run: discover → ingest → lint. You get change alerts when something important shifts.
 
 ### Step 5 — Generate battlecards
 
 ```bash
-/llm-wiki competitive-brief "CompetitorX"
+/competitive-brief "CompetitorX"
 # → Saved to outputs/battlecard-competitorx-2026-04-14.md
 ```
 
@@ -139,7 +137,7 @@ When the wiki re-discovers a source it has seen before, it compares the new cont
 
 1. Creates `wiki/changes/YYYY-MM-DD-competitor.md` with a diff
 2. Marks the competitor entity page with `⚡ CHANGED`
-3. Highlights the change in the next `/llm-wiki digest`
+3. Highlights the change in the next `/digest`
 
 This means you find out about competitor pricing changes **before** you lose a deal to it.
 
@@ -149,24 +147,24 @@ This means you find out about competitor pricing changes **before** you lose a d
 
 | Command | Description |
 |---------|-------------|
-| `/llm-wiki setup competitive-intel` | One-time setup with PM tools sample data |
-| `/llm-wiki run` | Full cycle: discover + ingest + lint |
-| `/llm-wiki competitive-brief "Name"` | Generate battlecard for one competitor |
-| `/llm-wiki query "..."` | Ask anything about competitors |
-| `/llm-wiki digest` | Daily summary of changes detected |
-| `/llm-wiki status` | Wiki health and coverage summary |
+| `/setup competitive-intel` | One-time setup with PM tools sample data |
+| `/run` | Full cycle: discover + ingest + lint |
+| `/competitive-brief "Name"` | Generate battlecard for one competitor |
+| `/query "..."` | Ask anything about competitors |
+| `/digest` | Daily summary of changes detected |
+| `/status` | Wiki health and coverage summary |
 
 ---
 
 ## Example Queries That Work Great
 
 ```bash
-/llm-wiki competitive-brief "Linear"
-/llm-wiki query "How does Notion pricing compare to Linear?"
-/llm-wiki query "What are the most common complaints about Notion?"
-/llm-wiki query "Which competitors are pushing into enterprise?"
-/llm-wiki query "What features do we have that competitors lack?"
-/llm-wiki query "Recent changes detected in the last 30 days"
+/competitive-brief "Linear"
+/query "How does Notion pricing compare to Linear?"
+/query "What are the most common complaints about Notion?"
+/query "Which competitors are pushing into enterprise?"
+/query "What features do we have that competitors lack?"
+/query "Recent changes detected in the last 30 days"
 ```
 
 ---
