@@ -121,9 +121,9 @@ A good habit: run it at the start of a session, or after clipping a batch of art
 │ discover │  ingest  │  query   │      lint        │
 │ (find)   │ (process)│ (answer) │  (health check)  │
 ├──────────┴──────────┴──────────┴─────────────────┤
-│  raw/      │ config.yaml │ .cursor/ (skill + rule) │
-│ (sources)  │ (settings)  │ (commands + schema)     │
-└────────────┴─────────────┴─────────────────────────┘
+│   raw/        │  config.yaml   │ .cursor/ skill   │
+│  (sources)    │  (settings)    │  + schema rule   │
+└───────────────┴────────────────┴──────────────────┘
 ```
 
 **Main flow:** `discover` → `raw/` → `ingest` → `wiki/` → `query` → `outputs/`
