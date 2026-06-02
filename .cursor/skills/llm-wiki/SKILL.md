@@ -8,7 +8,8 @@ description: Xây dựng và duy trì knowledge base cá nhân theo pattern LLM 
 Hệ thống knowledge base cá nhân. Agent xây dựng và duy trì wiki từ nguồn thô.
 Dựa trên pattern của Andrej Karpathy, mở rộng với auto-discovery.
 
-> Schema & quy tắc nền (always-on) nằm ở `.cursor/rules/llm-wiki.mdc` — đã tự động load trong mọi Agent chat. Skill này chứa workflows chi tiết cho từng command.
+> Schema & quy tắc đầy đủ: `references/schema.md` (đọc khi cần). Skill này chứa workflows chi tiết cho từng command.
+> **Self-contained:** schema, variant templates (`assets/variants/`) và base config (`assets/config.example.yaml`) đều nằm trong skill folder — copy folder này vào `~/.cursor/skills/` để dùng `/llm-wiki` cho MỌI repo.
 
 ## Cách gọi
 
@@ -42,18 +43,18 @@ Nếu không có sub-command → hiển thị trạng thái và hỏi user muố
 WIKI_ROOT = <current working directory>
 ```
 
-Xác định WIKI_ROOT bằng cách tìm folder chứa `.cursor/rules/llm-wiki.mdc` + config.yaml + wiki/ + raw/. Thường là thư mục project hiện tại.
+WIKI_ROOT là thư mục project hiện tại (nơi có `config.yaml` + `wiki/` + `raw/`). Nếu chưa có cấu trúc này → chạy `setup <variant>` hoặc `init` để khởi tạo.
 
-Schema & quy tắc nằm trong rule `.cursor/rules/llm-wiki.mdc` (đã always-on). Đọc thêm `config.yaml` trước khi thực hiện bất kỳ command nào.
+Trước khi thực hiện command: đọc `references/schema.md` (trong skill folder — schema & format trang) và `config.yaml` của project. Nếu project có `.cursor/rules/llm-wiki.mdc` thì nó đã được load always-on.
 
 ## Command: init
 
 **Mục đích:** Khởi tạo wiki mới hoặc thêm topic mới vào wiki hiện tại.
 
 **Quy trình:**
-1. Đọc `.cursor/rules/llm-wiki.mdc` và `config.yaml`
+1. Đọc `references/schema.md` và `config.yaml`
 2. Nếu argument là topic mới → thêm vào `config.yaml` → topics
-3. Nếu wiki chưa có folder structure → tạo theo schema trong rule
+3. Nếu wiki chưa có folder structure → tạo theo schema trong `references/schema.md`
 4. Ghi LOG.md
 
 **Ví dụ:**
@@ -68,7 +69,7 @@ Schema & quy tắc nằm trong rule `.cursor/rules/llm-wiki.mdc` (đã always-on
 **Mục đích:** Xử lý mọi file mới/chưa xử lý trong `raw/`.
 
 **Quy trình:**
-1. Áp dụng schema & quy tắc trong `.cursor/rules/llm-wiki.mdc`
+1. Áp dụng schema & quy tắc trong `references/schema.md`
 2. Đọc `.discoveries/history.json` → lấy danh sách đã xử lý
 3. Scan `raw/` → tìm file chưa có trong history
 4. Với mỗi file mới:
@@ -345,18 +346,18 @@ Lưu vào: `outputs/pain-rank-YYYY-MM-DD.md`
 
 ## Command: setup
 
-**Mục đích:** Khởi tạo wiki theo một variant template có sẵn trong `variants/`.
+**Mục đích:** Khởi tạo wiki theo một variant template có sẵn trong skill (`assets/variants/`). Chạy được trong BẤT KỲ folder nào — templates đi kèm skill.
 
 **Syntax:** `/llm-wiki setup <variant-name>`
 
-**Variants có sẵn:** `book-companion`, `competitive-intel`, `job-search`
+**Variants có sẵn (trong `assets/variants/`):** `book-companion`, `competitive-intel`, `job-search`
 
 **Quy trình:**
-1. Kiểm tra `WIKI_ROOT/variants/<variant-name>/` tồn tại
-2. Nếu `config.yaml` chưa có → copy `variants/<variant-name>/config.yaml` vào `WIKI_ROOT/`
-3. Đọc `variants/<variant-name>/schema-extension.md` → merge schema extensions vào `.cursor/rules/llm-wiki.mdc`
-4. Tạo folder structure đầy đủ nếu chưa có: `raw/`, `wiki/entities/`, `wiki/concepts/`, `wiki/sources/`, `wiki/syntheses/`, `outputs/`, `.discoveries/`
-5. Copy `variants/<variant-name>/sample-data/*` → `WIKI_ROOT/raw/articles/`
+1. Kiểm tra `assets/variants/<variant-name>/` tồn tại trong skill folder. Nếu không → liệt kê variants có sẵn.
+2. Nếu `WIKI_ROOT/config.yaml` chưa có → copy `assets/config.example.yaml` → `WIKI_ROOT/config.yaml`, rồi set cờ variant phù hợp (VD `book_mode: true` cho book-companion, `change_detection: true` cho competitive-intel).
+3. Tạo project rule `WIKI_ROOT/.cursor/rules/llm-wiki.mdc` (để project có schema always-on): nội dung = quy tắc vàng tóm tắt + `assets/variants/<variant-name>/schema-extension.md` (merge phần extension types vào).
+4. Tạo folder structure đầy đủ nếu chưa có: `raw/articles/`, `wiki/entities/`, `wiki/concepts/`, `wiki/sources/`, `wiki/syntheses/`, `outputs/`, `.discoveries/`
+5. Copy `assets/variants/<variant-name>/sample-data/*` → `WIKI_ROOT/raw/articles/`
 6. Chạy `ingest` tự động trên sample data vừa copy
 7. Báo cáo kết quả và gợi ý các câu query đầu tiên
 
@@ -627,4 +628,4 @@ detected: YYYY-MM-DD
 - Nếu WebFetch/WebSearch fail → ghi lỗi vào LOG.md, skip nguồn đó, tiếp tục
 - Nếu file raw không đọc được (binary, corrupted) → skip, ghi LOG
 - Nếu wiki quá lớn cho context → đọc INDEX.md trước, chỉ đọc trang liên quan
-- Nếu config.yaml thiếu field → dùng giá trị mặc định trong `.cursor/rules/llm-wiki.mdc`
+- Nếu config.yaml thiếu field → dùng giá trị mặc định trong `references/schema.md`

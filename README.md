@@ -92,6 +92,20 @@ LLM Wiki ships as a **Cursor skill**. The wiki is just folders and markdown; Cur
 
 > Cursor has no background loop — re-run `/llm-wiki run` manually whenever you want fresh intel. If a run finds no new sources it skips fast and costs little.
 
+### Install globally (all repos)
+
+The skill is **self-contained** — the schema (`references/schema.md`) and all variant templates (`assets/variants/`) are bundled inside the skill folder. Copy it to your user-level skills directory and `/llm-wiki` works in **every** project, not just this repo:
+
+```bash
+./scripts/install-global-skill.sh        # copies .cursor/skills/llm-wiki → ~/.cursor/skills/llm-wiki
+# or manually:
+cp -r .cursor/skills/llm-wiki ~/.cursor/skills/llm-wiki
+```
+
+Restart Cursor. Now in any repo you can `cd` into a folder and run `/llm-wiki setup book-companion` (or `init`) to bootstrap a wiki there — the variant templates travel with the skill.
+
+> Cursor loads skills from `~/.cursor/skills/` (global) and `<repo>/.cursor/skills/` (project). The project copy in this repo and a global copy can coexist; the global one applies everywhere.
+
 ---
 
 ## Keeping the Wiki Fresh
