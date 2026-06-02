@@ -1,267 +1,145 @@
-# LLM Wiki
+# LLM Wiki — Cursor Skill
 
-**A personal knowledge base that builds and maintains itself.**
+**A personal knowledge base that builds and maintains itself, packaged as a Cursor skill.**
 
-Drop articles, notes, PDFs, or Reddit threads into a folder. Your AI reads everything, builds a structured wiki with cross-references, detects contradictions between sources, and keeps it all up to date — automatically.
+Drop articles, notes, PDFs, or Reddit threads into a folder. Your AI reads everything, builds a structured wiki with cross-references, detects contradictions between sources, and keeps it up to date — automatically. You just read and ask questions.
 
-You just read and ask questions.
+This repo ships the `/llm-wiki` skill. The skill is **self-contained**: the schema, variant templates, and base config are all bundled inside the skill folder, so once installed it works in any project.
 
 > Inspired by [Andrej Karpathy's LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f). Extended with auto-discovery, Reddit scanning, GitHub tracking, and ready-made variants for common use cases.
 
 ---
 
-## Why not just use RAG?
+## Install
 
-| | Traditional RAG | LLM Wiki |
-|---|---|---|
-| Knowledge | Re-retrieved fresh every query | Compiled once, maintained continuously |
-| Cross-references | None | Built and maintained automatically |
-| Contradictions | Not detected | Flagged immediately on ingest |
-| Compounding | Flat | Grows richer over time |
-| Infrastructure | Vector DB + embeddings | Just folders + markdown |
-
----
-
-## Quick Start
-
-### Option A — Start with a ready-made variant (recommended)
-
-Don't configure from scratch. Pick a variant that matches your use case — config, schema, and demo data are pre-tuned:
+### Globally (recommended — works in every repo)
 
 ```bash
-git clone https://github.com/zuivu/llm-wiki.git my-wiki
-```
-
-Open the folder in **Cursor** — the `/llm-wiki` skill is auto-discovered (no install). Then in Agent chat:
-
-```
-/llm-wiki setup book-companion      # 📚 Reading companion
-/llm-wiki setup competitive-intel   # 🎯 Track competitors
-/llm-wiki setup job-search          # 💼 Job search research
-```
-
-### Option B — Start from scratch
-
-```bash
-git clone https://github.com/zuivu/llm-wiki.git my-wiki
-cd my-wiki
-
-cp config.example.yaml config.yaml
-# Edit config.yaml: set your topics, keywords, feeds
-```
-
-Then drop content into `raw/articles/` and run your first cycle.
-
----
-
-## Variants
-
-Pre-configured templates for specific use cases. One command setup, includes demo data.
-
-| | Variant | Use Case | Key Command |
-|---|---------|----------|-------------|
-| 📚 | [book-companion](variants/book-companion/README.md) | Build a companion wiki as you read — characters, timeline, factions, lore auto-extracted | `book-summary` · [demo](demo/book-companion/) |
-| 🎯 | [competitive-intel](variants/competitive-intel/README.md) | Track competitors, detect pricing/feature changes, generate battlecards | `competitive-brief "Linear"` |
-| 💼 | [job-search](variants/job-search/README.md) | Research target companies, prep interview 1-pagers | `interview-prep "Stripe"` |
-
-→ [See all variants →](variants/README.md)
-
----
-
-## Using with Cursor
-
-LLM Wiki ships as a **Cursor skill**. The wiki is just folders and markdown; Cursor reads the schema and rules, then operates on files.
-
-- **Skill** — `.cursor/skills/llm-wiki/SKILL.md` exposes `/llm-wiki`. Cursor auto-discovers it when you open the repo (no install). It follows the open [Agent Skills](https://cursor.com/docs/context/skills) standard.
-- **Rule** — `.cursor/rules/llm-wiki.mdc` holds the schema & golden rules and is loaded automatically (`alwaysApply: true`) in every Agent chat.
-
-**Open the repo in Cursor, then in Agent chat:**
-```
-/llm-wiki setup book-companion     # Set up a variant
-/llm-wiki run                       # Full cycle: discover → ingest → lint
-/llm-wiki ingest                    # Process new files in raw/
-/llm-wiki query "What is X?"        # Ask questions against the wiki
-/llm-wiki discover                  # Auto-find new sources from the web
-/llm-wiki lint                      # Health check: contradictions, orphans, gaps
-/llm-wiki status                    # Overview of wiki state
-/llm-wiki digest                    # Daily brief: new sources, insights, changes
-/llm-wiki book-summary              # Structured book summary (book-companion variant)
-/llm-wiki competitive-brief "Name"  # Battlecard for a competitor
-/llm-wiki interview-prep "Company"  # Interview prep 1-pager
-```
-
-> Cursor has no background loop — re-run `/llm-wiki run` manually whenever you want fresh intel. If a run finds no new sources it skips fast and costs little.
-
-### Install globally (all repos)
-
-The skill is **self-contained** — the schema (`references/schema.md`) and all variant templates (`assets/variants/`) are bundled inside the skill folder. Copy it to your user-level skills directory and `/llm-wiki` works in **every** project, not just this repo:
-
-```bash
+git clone https://github.com/zuivu/llm-wiki.git
+cd llm-wiki
 ./scripts/install-global-skill.sh        # copies .cursor/skills/llm-wiki → ~/.cursor/skills/llm-wiki
 # or manually:
 cp -r .cursor/skills/llm-wiki ~/.cursor/skills/llm-wiki
 ```
 
-Restart Cursor. Now in any repo you can `cd` into a folder and run `/llm-wiki setup book-companion` (or `init`) to bootstrap a wiki there — the variant templates travel with the skill.
+Restart Cursor. Now `/llm-wiki` is available in **any** project.
 
-> Cursor loads skills from `~/.cursor/skills/` (global) and `<repo>/.cursor/skills/` (project). The project copy in this repo and a global copy can coexist; the global one applies everywhere.
+### Per-project
+
+Copy the skill folder into a single repo instead:
+
+```bash
+cp -r .cursor/skills/llm-wiki <your-repo>/.cursor/skills/llm-wiki
+```
+
+> Cursor loads skills from `~/.cursor/skills/` (global) and `<repo>/.cursor/skills/` (project). A global copy and a project copy can coexist; the global one applies everywhere.
 
 ---
 
-## Keeping the Wiki Fresh
+## Quick Start
 
-Cursor runs the skill on demand — there's no background scheduler. To keep the wiki current, just re-run `/llm-wiki run` in Agent chat whenever you've added sources or want fresh discovery:
+In any folder, open Cursor Agent chat and bootstrap a wiki:
 
 ```
-/llm-wiki run        # discover → ingest → lint
-/llm-wiki ingest     # if you only dropped files into raw/ yourself
+/llm-wiki setup book-companion      # 📚 Reading companion
+/llm-wiki setup competitive-intel   # 🎯 Track competitors
+/llm-wiki setup job-search          # 💼 Job search research
+/llm-wiki init "AI Agents"          # 🧩 Or start a blank topic-based wiki
 ```
 
-A good habit: run it at the start of a session, or after clipping a batch of articles. Runs with no new sources skip fast and cost little.
+`setup`/`init` scaffolds the project for you: it writes `config.yaml`, creates the `raw/` + `wiki/` structure, generates a project rule at `.cursor/rules/llm-wiki.mdc` (the golden rules + the variant's schema, loaded always-on for that project), and — for variants — drops in sample data so the wiki has content immediately. The variant templates travel with the skill, so this works in any repo.
+
+Then drive it:
+
+```
+/llm-wiki run                       # Full cycle: discover → ingest → lint
+/llm-wiki ingest                    # Process new files you dropped into raw/
+/llm-wiki query "What is X?"        # Ask questions against the wiki
+/llm-wiki discover                  # Auto-find new sources from the web
+/llm-wiki lint                      # Health check: contradictions, orphans, gaps
+/llm-wiki status                    # Overview of wiki state
+```
+
+> Cursor has no background loop — re-run `/llm-wiki run` whenever you want fresh intel. Runs with no new sources skip fast and cost little.
+
+---
+
+## What's in the skill
+
+```
+.cursor/skills/llm-wiki/
+├── SKILL.md                       ← /llm-wiki entrypoint + per-command workflows
+├── references/
+│   └── schema.md                  ← Full schema, page formats, golden rules
+└── assets/
+    ├── config.example.yaml        ← Base config template (copied on setup/init)
+    └── variants/                  ← Ready-made use-case templates
+        ├── book-companion/        ← 📚 schema extension + sample data
+        ├── competitive-intel/     ← 🎯 schema extension + sample data
+        └── job-search/            ← 💼 schema extension + sample data
+```
+
+It follows the open [Agent Skills](https://cursor.com/docs/context/skills) standard, so other tools that read `SKILL.md` can use it too.
 
 ---
 
 ## How It Works
 
-```
-┌─────────────────────────────────────────────────┐
-│              YOU  (read & ask)                   │
-├──────────────┬──────────────┬────────────────────┤
-│   wiki/      │   outputs/   │   wiki-viewer.html │
-│  (Obsidian)  │  (reports)   │   (browser view)   │
-├──────────────┴──────────────┴────────────────────┤
-│              LLM  (writes & maintains)            │
-├──────────┬──────────┬──────────┬─────────────────┤
-│ discover │  ingest  │  query   │      lint        │
-│ (find)   │ (process)│ (answer) │  (health check)  │
-├──────────┴──────────┴──────────┴─────────────────┤
-│   raw/        │  config.yaml   │ .cursor/ skill   │
-│  (sources)    │  (settings)    │  + schema rule   │
-└───────────────┴────────────────┴──────────────────┘
-```
-
 **Main flow:** `discover` → `raw/` → `ingest` → `wiki/` → `query` → `outputs/`
 
-**Self-improvement loop:** `lint` finds gaps → `discover` finds sources → `ingest` fills them → wiki grows richer
+**Self-improvement loop:** `lint` finds gaps → `discover` finds sources → `ingest` fills them → the wiki grows richer over time.
 
-### Core Workflows
+- **`discover`** — Searches the web for new sources based on your topics in `config.yaml`. Can scan Reddit for pain points, track GitHub trending repos, follow RSS feeds, and snowball from references in existing sources.
+- **`ingest`** — Reads each new file in `raw/`. Extracts entities, concepts, and key claims; creates wiki pages; adds cross-references; flags contradictions. One source typically creates 5–15 wiki pages.
+- **`query`** — Reads `wiki/INDEX.md`, finds relevant pages, synthesizes an answer with citations. Valuable answers are saved as synthesis pages.
+- **`lint`** — Scans for contradictions, orphan pages, broken links, stale claims, and knowledge gaps; updates `.discoveries/gaps.json` so `discover` knows what to find next.
 
-**`discover`** — Searches the web for new sources based on your topics in `config.yaml`. Can scan Reddit for pain points, track GitHub trending repos, follow RSS feeds, and snowball from references found in existing sources.
-
-**`ingest`** — Reads each new file in `raw/`. Extracts entities, concepts, and key claims. Creates wiki pages. Adds cross-references. Flags contradictions with existing content. One source typically creates 5–15 wiki pages.
-
-**`query`** — Reads `wiki/INDEX.md`, finds relevant pages, synthesizes an answer with citations. Valuable answers are automatically saved as synthesis pages.
-
-**`lint`** — Scans the entire wiki for: contradictions, orphan pages, broken links, stale claims, and knowledge gaps. Updates `.discoveries/gaps.json` so `discover` knows what to find next.
+The wiki is just folders of markdown — `raw/` (your immutable sources), `wiki/` (LLM-maintained), and `outputs/` (reports). View it in Obsidian, any markdown editor, or read the files directly.
 
 ---
 
-## Adding Sources
+## Variants
 
-### Drop a file manually
+The skill bundles three ready-made templates. Each adds use-case-specific page types and ships with sample data so you can see it work immediately.
 
-Create a markdown file in `raw/articles/` with frontmatter, then run `ingest`:
-
-```markdown
----
-title: "Article Title"
-url: "https://example.com/article"
-author: "Author Name"
-discovered: 2026-04-14
-topic: "your topic"
----
-
-Article content here...
-```
-
-For **book notes** (book-companion variant), add `chapter: N`:
-```markdown
----
-title: "Dune Chapter 5 Notes"
-chapter: 5
-book: "Dune"
----
-```
-
-For **competitor data** (competitive-intel variant), add `competitor: "Name"`:
-```markdown
----
-title: "Linear — Pricing Page"
-competitor: "Linear"
----
-```
-
-### Obsidian Web Clipper
-
-1. Install [Obsidian Web Clipper](https://obsidian.md/clipper) browser extension
-2. See an interesting article → click clip → save to `raw/articles/`
-3. Run ingest
-
-### Auto-discovery
-
-Configure `config.yaml` with topics, Reddit subreddits, GitHub orgs, and RSS feeds — the `discover` command handles the rest.
+| | Variant | Use case | Key command |
+|---|---------|----------|-------------|
+| 📚 | book-companion | Build a companion wiki as you read — characters, timeline, factions, lore auto-extracted (with spoiler protection) | `book-summary` |
+| 🎯 | competitive-intel | Track competitors, detect pricing/feature changes, generate battlecards | `competitive-brief "Linear"` |
+| 💼 | job-search | Research target companies, prep interview 1-pagers | `interview-prep "Stripe"` |
 
 ---
 
-## Viewing Your Wiki
+## Commands Reference
 
-**Obsidian** (recommended): `File → Open vault → select your wiki folder` → Graph View shows connections
+| Command | Description |
+|---------|-------------|
+| `setup <variant>` | Initialize a wiki from a variant template (book-companion, competitive-intel, job-search) |
+| `init "Topic"` | Create a new topic-based wiki or add a topic to an existing one |
+| `ingest` | Process all new files in `raw/` |
+| `query "..."` | Answer a question using the wiki; saves valuable answers |
+| `discover` | Auto-find new sources from the web based on topics |
+| `run` | Full cycle: discover → ingest → lint |
+| `lint` | Health check: contradictions, orphans, gaps, stale content |
+| `status` | Show wiki stats and health overview |
+| `digest` | Daily brief: new sources, top insights, detected changes |
+| `pain-rank` | Rank pain points by business opportunity (Reddit data) |
+| `book-summary` | Structured book summary: cast, timeline, themes, mysteries |
+| `competitive-brief "Name"` | Battlecard 1-pager for a specific competitor |
+| `interview-prep "Company"` | Interview prep 1-pager for a target company |
 
-**Browser**: Open `wiki-viewer.html` — mobile-first dark theme dashboard with graph view
-
-**Any markdown editor**: All wiki pages are plain `.md` files
-
----
-
-## Folder Structure
-
-```
-my-wiki/
-├── .cursor/
-│   ├── skills/llm-wiki/SKILL.md  ← The /llm-wiki skill (workflows)
-│   └── rules/llm-wiki.mdc        ← Schema + golden rules (always-on)
-├── config.yaml                  ← Your topics, feeds, schedule
-├── config.example.yaml          ← Template to start from
-├── wiki-viewer.html             ← Browser-based wiki viewer
-│
-├── variants/                    ← Ready-made use case templates
-│   ├── book-companion/          ← 📚 Reading companion
-│   ├── competitive-intel/       ← 🎯 Competitor tracking
-│   └── job-search/              ← 💼 Job search research
-│
-├── raw/                         ← YOUR SOURCES (LLM never modifies these)
-│   ├── articles/                ← Web articles, blog posts, papers
-│   ├── reddit/                  ← Reddit threads, pain points
-│   ├── notes/                   ← Personal notes
-│   └── media/                   ← Screenshots, diagrams
-│
-├── wiki/                        ← LLM-maintained wiki (don't edit manually)
-│   ├── INDEX.md                 ← Master catalog of all wiki pages
-│   ← LOG.md                     ← Activity log
-│   ├── entities/                ← People, orgs, tools, projects
-│   ├── concepts/                ← Ideas, patterns, methodologies
-│   ├── sources/                 ← Summary of each raw source
-│   └── syntheses/               ← Analysis, comparisons, rankings
-│
-├── outputs/                     ← Query results, reports, battlecards, briefs
-└── .discoveries/                ← Auto-discovery metadata
-    ├── feeds.json               ← Sources being tracked
-    ├── gaps.json                ← Knowledge gaps to fill
-    └── history.json             ← Processed sources (dedup)
-```
+Invoke any of these by typing `/llm-wiki <command>` in Cursor Agent chat (e.g. `/llm-wiki query "..."`).
 
 ---
 
 ## Configuration
 
-All behavior is controlled by `config.yaml`. Copy `config.example.yaml` to get started.
-
-Key sections:
+`setup`/`init` copies the bundled `assets/config.example.yaml` into your project as `config.yaml`. Key sections:
 
 ```yaml
 wiki:
   name: "My Wiki"
-  language: "en"   # Any language — wiki content will be in this language
+  language: "en"   # Any language — wiki content is written in this language
 
 topics:
   - name: "Topic Name"
@@ -279,66 +157,16 @@ feeds:
   github_trending:
     enabled: true
     languages: ["python", "typescript"]
-
-schedule:
-  run:
-    suggested_cadence: "1h"   # Reminder only — re-run /llm-wiki run manually
 ```
 
-→ See `config.example.yaml` for the full reference with all options.
-
----
-
-## Commands Reference
-
-| Command | Description |
-|---------|-------------|
-| `setup <variant>` | Initialize wiki from a variant template (book-companion, competitive-intel, job-search) |
-| `init "Topic"` | Add a new topic to an existing wiki |
-| `ingest` | Process all new files in `raw/` |
-| `query "..."` | Answer a question using the wiki; saves valuable answers |
-| `discover` | Auto-find new sources from the web based on topics |
-| `run` | Full cycle: discover → ingest → lint |
-| `lint` | Health check: contradictions, orphans, gaps, stale content |
-| `status` | Show wiki stats and health overview |
-| `digest` | Daily brief: new sources, top insights, detected changes |
-| `pain-rank` | Rank pain points by business opportunity (Reddit data) |
-| `book-summary` | Structured book summary: cast, timeline, themes, mysteries |
-| `competitive-brief "Name"` | Battlecard 1-pager for a specific competitor |
-| `interview-prep "Company"` | Interview prep 1-pager for a target company |
-
-In Cursor, invoke any of these by typing `/llm-wiki <command>` in Agent chat (e.g. `/llm-wiki query "..."`). The schema rule loads automatically, so you can also just describe what you want in plain language.
-
----
-
-## FAQ
-
-**What AI model do I need?**
-Use Cursor with any capable model that has tool use (web search, file read/write). Larger frontier models give the best ingest/synthesis quality.
-
-**How much does it cost to run?**
-A typical `/llm-wiki run` cycle (discover + ingest 5 sources + lint) costs $0.10–0.40 depending on wiki size and source length. Since you re-run manually, you only pay for the runs you trigger.
-
-**My wiki is getting large. How do I query it efficiently?**
-The skill reads `wiki/INDEX.md` first to find relevant pages, then reads only those. Even large wikis (500+ pages) query efficiently because you never load everything at once.
-
-**Can I use this for a team?**
-Yes — put the wiki folder in a shared Git repo. Each team member runs ingest on their own sources; the wiki is a shared output. Conflicts are resolved by `lint`.
-
-**Does it hallucinate?**
-The query and ingest commands only use information from your `raw/` sources. They cannot add claims not supported by your sources. If something is uncertain, the wiki page will say so.
-
-**Can I write in a language other than English?**
-Yes. Set `wiki.language` in `config.yaml`. The AI will write all wiki content in that language while keeping file names and frontmatter in English. (The bundled skill and rule are written in Vietnamese, matching the default.)
+Wiki content is written in `wiki.language` (default English); file names and frontmatter always stay in English. See `.cursor/skills/llm-wiki/assets/config.example.yaml` for the full reference.
 
 ---
 
 ## Credits
 
 - Original pattern: [Andrej Karpathy — LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)
-- Inspiration: [Nick Spisak — How to Build Your Second Brain](https://x.com/NickSpisak_/status/2040448463540830705)
-- Built for: [Cursor](https://cursor.com) — packaged as a Cursor skill + rule
-- Wiki viewer: [Obsidian](https://obsidian.md/)
+- Built for: [Cursor](https://cursor.com) — packaged as an Agent Skill
 
 ## License
 
