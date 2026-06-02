@@ -64,7 +64,7 @@ Concepts (4):   Distributed Systems Prep, PM Interview Framework,
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/mduongvandinh/llm-wiki my-job-search
+git clone https://github.com/zuivu/llm-wiki my-job-search
 cd my-job-search
 
 # 2. Set up job-search variant (includes Stripe + Anthropic sample data)
@@ -192,4 +192,4 @@ Your job search data is 100% local. Nothing is uploaded anywhere. The wiki lives
 
 ---
 
-*Part of [llm-wiki](https://github.com/mduongvandinh/llm-wiki) — personal knowledge base that thinks for you.*
+*Part of [llm-wiki](https://github.com/zuivu/llm-wiki) — personal knowledge base that thinks for you.*

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -86,7 +86,7 @@ a{color:var(--accent);text-decoration:none}
 <div id="panel-dash" class="panel active">
   <div class="header">
     <h1>LLM Wiki</h1>
-    <p>Knowledge base cá nhân — cập nhật 2026-04-06</p>
+    <p>Personal knowledge base — updated 2026-04-06</p>
   </div>
   <div class="dash-grid">
     <div class="dash-card entity"><span class="num">10</span><span class="label">Entities</span></div>
@@ -94,26 +94,26 @@ a{color:var(--accent);text-decoration:none}
     <div class="dash-card source"><span class="num">7</span><span class="label">Sources</span></div>
     <div class="dash-card synthesis"><span class="num">6</span><span class="label">Syntheses</span></div>
   </div>
-  <div class="stat-row"><span class="label">Tổng trang wiki</span><span class="val">34</span></div>
+  <div class="stat-row"><span class="label">Total wiki pages</span><span class="val">34</span></div>
   <div class="stat-row"><span class="label">Raw sources</span><span class="val">7 files</span></div>
   <div class="stat-row"><span class="label">Cross-links</span><span class="val" id="link-count">—</span></div>
   <div class="stat-row"><span class="label">Broken links</span><span class="val" style="color:var(--red)" id="broken-count">—</span></div>
-  <div class="stat-row"><span class="label">Lần discover cuối</span><span class="val">2026-04-06</span></div>
-  <div class="stat-row"><span class="label">Sức khỏe</span><span class="val" style="color:var(--entity)">Tốt</span></div>
+  <div class="stat-row"><span class="label">Last discover run</span><span class="val">2026-04-06</span></div>
+  <div class="stat-row"><span class="label">Health</span><span class="val" style="color:var(--entity)">Good</span></div>
 
-  <h2 style="margin:24px 0 12px;font-size:16px">Syntheses mới nhất</h2>
+  <h2 style="margin:24px 0 12px;font-size:16px">Latest syntheses</h2>
   <div id="recent-syntheses"></div>
 </div>
 
 <div id="panel-pages" class="panel">
-  <input class="search-box" placeholder="Tìm kiếm trang wiki..." id="search" autocomplete="off">
+  <input class="search-box" placeholder="Search wiki pages..." id="search" autocomplete="off">
   <div id="page-list"></div>
 </div>
 
 <div id="panel-graph" class="panel">
   <div class="header">
     <h1>Graph View</h1>
-    <p>Nhấn vào node để xem trang</p>
+    <p>Tap a node to view the page</p>
   </div>
   <div class="graph-legend">
     <span><span class="dot" style="background:var(--entity)"></span> Entity</span>
@@ -125,18 +125,18 @@ a{color:var(--accent);text-decoration:none}
 </div>
 
 <div class="page-detail" id="page-detail">
-  <button class="back-btn" onclick="closeDetail()">← Quay lại</button>
+  <button class="back-btn" onclick="closeDetail()">← Back</button>
   <div class="page-content" id="page-content"></div>
 </div>
 
 <nav class="nav">
   <button class="active" onclick="showPanel('dash',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-    Tổng quan
+    Overview
   </button>
   <button onclick="showPanel('pages',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-    Trang
+    Pages
   </button>
   <button onclick="showPanel('graph',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="8.5" y1="7.5" x2="15.5" y2="16.5"/><line x1="15.5" y1="7.5" x2="8.5" y2="16.5"/></svg>
@@ -148,8 +148,8 @@ a{color:var(--accent);text-decoration:none}
 // ========== DATA ==========
 const pages = {
 "agent-skills":{"cat":"concept","title":"Agent Skills — SKILL.md Pattern","links":["claude-code-skills-guide","github-top10-open-source-ai","letta-agent-file","mcp-protocol"]},
-"compounding-knowledge":{"cat":"concept","title":"Compounding Knowledge (Kiến thức tích lũy)","links":["error-compounding","lint-workflow","llm-wiki-pattern","nick-spisak","query-workflow"]},
-"error-compounding":{"cat":"concept","title":"Error Compounding (Lỗi tích lũy)","links":["compounding-knowledge","lint-workflow","llm-wiki-pattern"]},
+"compounding-knowledge":{"cat":"concept","title":"Compounding Knowledge","links":["error-compounding","lint-workflow","llm-wiki-pattern","nick-spisak","query-workflow"]},
+"error-compounding":{"cat":"concept","title":"Error Compounding","links":["compounding-knowledge","lint-workflow","llm-wiki-pattern"]},
 "ingest-workflow":{"cat":"concept","title":"Ingest Workflow","links":["andrej-karpathy","compounding-knowledge","lint-workflow","llm-wiki-pattern","nick-spisak","query-workflow","rag-pattern"]},
 "karpathy-loop":{"cat":"concept","title":"The Karpathy Loop","links":["andrej-karpathy","autoresearch","llm-wiki-pattern","rag-pattern"]},
 "lint-workflow":{"cat":"concept","title":"Lint Workflow (Health Check)","links":["compounding-knowledge","error-compounding","ingest-workflow","llm-wiki-pattern","nick-spisak","query-workflow"]},
@@ -171,17 +171,17 @@ const pages = {
 "peter-steinberger":{"cat":"entity","title":"Peter Steinberger (steipete)","links":["andrej-karpathy","steipete-agent-rules"]},
 "claude-code-skills-guide":{"cat":"source","title":"Claude Code Skills Guide 2026","links":["agent-skills","mcp-protocol"]},
 "github-top10-open-source-ai":{"cat":"source","title":"GitHub Top 10 Open Source AI","links":["letta-agent-file","local-ai-movement","mcp-protocol","owl-framework"]},
-"karpathy-autoresearch":{"cat":"source","title":"Nguồn: Karpathy Autoresearch","links":["andrej-karpathy","autoresearch","karpathy-loop"]},
-"karpathy-llm-wiki":{"cat":"source","title":"Nguồn: Karpathy LLM Wiki","links":["andrej-karpathy","compounding-knowledge","ingest-workflow","lint-workflow","llm-wiki-pattern","obsidian","query-workflow","rag-pattern","schema-file"]},
-"nick-spisak-second-brain":{"cat":"source","title":"Nguồn: Nick Spisak Second Brain","links":["agent-browser","andrej-karpathy","compounding-knowledge","error-compounding","llm-wiki-pattern","nick-spisak","obsidian","schema-file"]},
-"steipete-agent-rules":{"cat":"source","title":"Nguồn: steipete Agent Rules","links":["andrej-karpathy","peter-steinberger"]},
+"karpathy-autoresearch":{"cat":"source","title":"Source: Karpathy Autoresearch","links":["andrej-karpathy","autoresearch","karpathy-loop"]},
+"karpathy-llm-wiki":{"cat":"source","title":"Source: Karpathy LLM Wiki","links":["andrej-karpathy","compounding-knowledge","ingest-workflow","lint-workflow","llm-wiki-pattern","obsidian","query-workflow","rag-pattern","schema-file"]},
+"nick-spisak-second-brain":{"cat":"source","title":"Source: Nick Spisak Second Brain","links":["agent-browser","andrej-karpathy","compounding-knowledge","error-compounding","llm-wiki-pattern","nick-spisak","obsidian","schema-file"]},
+"steipete-agent-rules":{"cat":"source","title":"Source: steipete Agent Rules","links":["andrej-karpathy","peter-steinberger"]},
 "top-ai-github-repos-2026":{"cat":"source","title":"Top AI GitHub Repos 2026","links":["local-ai-movement","mcp-protocol","ollama","openclaw"]},
-"ai-tooling-philosophies":{"cat":"synthesis","title":"Triết lý AI Tooling: Karpathy, steipete, Spisak","links":["agent-browser","andrej-karpathy","autoresearch","error-compounding","karpathy-loop","llm-wiki-pattern","nick-spisak","obsidian","peter-steinberger","schema-file"]},
-"claude-code-skills-best-practices":{"cat":"synthesis","title":"Best Practices viết Claude Code Skills","links":["agent-skills","claude-code-skills-guide","mcp-protocol","peter-steinberger","schema-file","steipete-agent-rules"]},
-"local-ai-agent-stack":{"cat":"synthesis","title":"Stack Build AI Agent Local","links":["agent-skills","claude-code-skills-guide","llm-wiki-pattern","local-ai-movement","mcp-protocol","ollama","openclaw"]},
+"ai-tooling-philosophies":{"cat":"synthesis","title":"AI Tooling Philosophy: Karpathy, steipete, Spisak","links":["agent-browser","andrej-karpathy","autoresearch","error-compounding","karpathy-loop","llm-wiki-pattern","nick-spisak","obsidian","peter-steinberger","schema-file"]},
+"claude-code-skills-best-practices":{"cat":"synthesis","title":"Best Practices for Writing Claude Code Skills","links":["agent-skills","claude-code-skills-guide","mcp-protocol","peter-steinberger","schema-file","steipete-agent-rules"]},
+"local-ai-agent-stack":{"cat":"synthesis","title":"Local AI Agent Build Stack","links":["agent-skills","claude-code-skills-guide","llm-wiki-pattern","local-ai-movement","mcp-protocol","ollama","openclaw"]},
 "mcp-impact-analysis":{"cat":"synthesis","title":"MCP Impact Analysis","links":["agent-skills","claude-code-skills-guide","github-top10-open-source-ai","letta-agent-file","mcp-protocol","owl-framework"]},
 "rag-vs-llm-wiki-vs-local-ai":{"cat":"synthesis","title":"RAG vs LLM Wiki vs Local AI","links":["andrej-karpathy","compounding-knowledge","error-compounding","llm-wiki-pattern","local-ai-movement","mcp-protocol","nick-spisak","rag-pattern","schema-file","top-ai-github-repos-2026"]},
-"top-3-ai-trends-2026":{"cat":"synthesis","title":"Top 3 Xu hướng AI 2026","links":["agent-skills","autoresearch","karpathy-loop","letta-agent-file","local-ai-movement","mcp-protocol","ollama","openclaw","owl-framework","top-ai-github-repos-2026"]}
+"top-3-ai-trends-2026":{"cat":"synthesis","title":"Top 3 AI Trends 2026","links":["agent-skills","autoresearch","karpathy-loop","letta-agent-file","local-ai-movement","mcp-protocol","ollama","openclaw","owl-framework","top-ai-github-repos-2026"]}
 };
 
 const catColors={"entity":"#3fb950","concept":"#d2a8ff","source":"#f0883e","synthesis":"#f778ba"};
@@ -213,7 +213,7 @@ function showPanel(name,btn){
   syns.forEach(id=>{
     const d=document.createElement('div');
     d.className='page-item';
-    d.innerHTML=`<span class="tag synthesis">synthesis</span><div class="title">${pages[id].title}</div><div class="links-count">${pages[id].links.length} liên kết</div>`;
+    d.innerHTML=`<span class="tag synthesis">synthesis</span><div class="title">${pages[id].title}</div><div class="links-count">${pages[id].links.length} links</div>`;
     d.onclick=()=>openDetail(id);
     c.appendChild(d);
   });
@@ -234,7 +234,7 @@ function renderPageList(filter=''){
     items.forEach(id=>{
       const d=document.createElement('div');
       d.className='page-item';
-      d.innerHTML=`<span class="tag ${cat}">${cat}</span><div class="title">${pages[id].title}</div><div class="links-count">${pages[id].links.length} liên kết</div>`;
+      d.innerHTML=`<span class="tag ${cat}">${cat}</span><div class="title">${pages[id].title}</div><div class="links-count">${pages[id].links.length} links</div>`;
       d.onclick=()=>openDetail(id);
       c.appendChild(d);
     });
@@ -253,13 +253,13 @@ async function openDetail(id){
   // Build content from links & title (since we can't fetch local files from browser)
   let html=`<h1>${p.title}</h1>`;
   html+=`<p><span class="tag ${p.cat}">${p.cat}</span></p>`;
-  html+=`<h2>Liên kết (${p.links.length})</h2><ul>`;
+  html+=`<h2>Links (${p.links.length})</h2><ul>`;
   p.links.forEach(l=>{
     const target=pages[l];
     if(target){
       html+=`<li><span class="wiki-link" onclick="openDetail('${l}')">${target.title}</span> <span class="tag ${target.cat}" style="font-size:9px">${target.cat}</span></li>`;
     } else {
-      html+=`<li style="color:var(--red)">⚠ ${l} (chưa tồn tại)</li>`;
+      html+=`<li style="color:var(--red)">⚠ ${l} (does not exist)</li>`;
     }
   });
   html+=`</ul>`;
@@ -267,7 +267,7 @@ async function openDetail(id){
   // Incoming links
   const incoming=allIds.filter(oid=>pages[oid].links.includes(id));
   if(incoming.length){
-    html+=`<h2>Được liên kết từ (${incoming.length})</h2><ul>`;
+    html+=`<h2>Linked from (${incoming.length})</h2><ul>`;
     incoming.forEach(oid=>{
       const o=pages[oid];
       html+=`<li><span class="wiki-link" onclick="openDetail('${oid}')">${o.title}</span> <span class="tag ${o.cat}" style="font-size:9px">${o.cat}</span></li>`;
@@ -275,7 +275,7 @@ async function openDetail(id){
     html+=`</ul>`;
   }
 
-  html+=`<h2>Đường dẫn file</h2><p><code>wiki/${path}</code></p>`;
+  html+=`<h2>File path</h2><p><code>wiki/${path}</code></p>`;
 
   document.getElementById('page-content').innerHTML=html;
   document.getElementById('page-detail').classList.add('open');

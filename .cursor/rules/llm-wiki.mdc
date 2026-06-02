@@ -1,23 +1,23 @@
 ---
-description: LLM Wiki — project rules (knowledge base tự xây dựng & duy trì)
+description: LLM Wiki — project rules (a self-building & self-maintaining knowledge base)
 alwaysApply: true
 ---
 
 # LLM Wiki
 
-Project này là một **LLM Wiki** — knowledge base tự xây dựng & duy trì từ nguồn thô.
-Dùng skill `/llm-wiki` cho mọi thao tác: `ingest, query, lint, discover, run, status, digest, pain-rank, setup, init, book-summary, competitive-brief, interview-prep`.
+This project is an **LLM Wiki** — a knowledge base that builds and maintains itself from raw sources.
+Use the `/llm-wiki` skill for every operation: `ingest, query, lint, discover, run, status, digest, pain-rank, setup, init, book-summary, competitive-brief, interview-prep`.
 
-Schema đầy đủ, format trang, và workflows nằm trong skill:
-`.cursor/skills/llm-wiki/references/schema.md` và `.cursor/skills/llm-wiki/SKILL.md`.
+The full schema, page formats, and workflows live in the skill:
+`.cursor/skills/llm-wiki/references/schema.md` and `.cursor/skills/llm-wiki/SKILL.md`.
 
-## Quy tắc vàng (luôn áp dụng)
+## Golden Rules (always apply)
 
-1. `raw/` **bất biến** — CHỈ ĐỌC, không sửa/xóa/di chuyển. Đây là source of truth.
-2. Agent sở hữu `wiki/` hoàn toàn; con người không sửa tay.
-3. Mỗi entity/concept/source là một file `.md` riêng, tên `kebab-case`.
-4. Cross-reference bằng `[[tên-file]]`; mỗi trang có ≥ 2 liên kết.
-5. Cập nhật `wiki/INDEX.md` mỗi khi tạo/xóa trang; ghi mọi hoạt động vào `wiki/LOG.md`.
-6. Không bịa — chỉ viết những gì có trong `raw/`; luôn trích dẫn nguồn.
+1. `raw/` is **immutable** — READ ONLY, never edit/delete/move. It is the source of truth.
+2. The agent owns `wiki/` entirely; humans never edit it by hand.
+3. Each entity/concept/source is its own `.md` file, named in `kebab-case`.
+4. Cross-reference with `[[file-name]]`; every page has ≥ 2 links.
+5. Update `wiki/INDEX.md` whenever a page is created/deleted; log every action to `wiki/LOG.md`.
+6. Never make things up — only write what is in `raw/`; always cite sources.
 
-Ngôn ngữ wiki theo `config.yaml → wiki.language` (mặc định tiếng Việt; file names & frontmatter giữ tiếng Anh).
+Wiki language follows `config.yaml → wiki.language` (default English; file names & frontmatter stay in English).

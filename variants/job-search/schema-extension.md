@@ -68,11 +68,11 @@ One-line: what they do, for whom.
 - **Stage:** [Current interview stage]
 - **Next step:** [What happens next]
 
-## Liên kết
+## Links
 - [[role-company-name]]
 - [[interviewer-name]]
 
-## Nguồn
+## Sources
 - [JD](../raw/articles/jd-company-role.md)
 - [Glassdoor](../raw/articles/glassdoor-company.md)
 ```
@@ -114,10 +114,10 @@ sources: []
 - [Point 1 — connects my experience to their need]
 - [Point 2]
 
-## Liên kết
+## Links
 - [[company-name]]
 
-## Nguồn
+## Sources
 - [Job Description](../raw/articles/jd-company-role.md)
 ```
 
@@ -154,10 +154,10 @@ sources: []
 - [Tip from Reddit/Glassdoor]
 - [Tip from someone who went through it]
 
-## Liên kết
+## Links
 - [[company-name]]
 
-## Nguồn
+## Sources
 - [Glassdoor reviews](../raw/articles/glassdoor-company.md)
 - [Reddit thread](../raw/articles/reddit-company-interview.md)
 ```

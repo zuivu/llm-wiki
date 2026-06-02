@@ -1,66 +1,66 @@
-# LLM Wiki Variants — Phân tích Top 5 Use Cases
+# LLM Wiki Variants — Top 5 Use Cases Analysis
 
-> Mục đích: Đánh giá chi tiết 5 use case có tiềm năng cao nhất để quyết định thứ tự build.
-> Ngày: 2026-04-14
+> Purpose: A detailed evaluation of the 5 highest-potential use cases to decide build order.
+> Date: 2026-04-14
 
 ---
 
 ## Scoring Framework
 
-| Tiêu chí | Mô tả | Trọng số |
-|----------|-------|----------|
-| **Market size** | Số người có pain point này | x3 |
-| **Pain intensity** | Đau đến mức nào? Đang dùng giải pháp tệ? | x3 |
-| **Viral potential** | Dễ chia sẻ, demo, gây wow? | x2 |
-| **Build effort** | Ít customization = điểm cao | x2 |
-| **Community fit** | GitHub/HN/Reddit audience có share không? | x2 |
-| **Monetization** | Có thể turn thành SaaS sau không? | x1 |
+| Criteria | Description | Weight |
+|----------|-------------|--------|
+| **Market size** | How many people have this pain point | x3 |
+| **Pain intensity** | How painful is it? Are they using a bad solution? | x3 |
+| **Viral potential** | Easy to share, demo, create a wow moment? | x2 |
+| **Build effort** | Less customization = higher score | x2 |
+| **Community fit** | Will the GitHub/HN/Reddit audience share it? | x2 |
+| **Monetization** | Can it turn into a SaaS later? | x1 |
 
-**Tổng điểm tối đa: 130**
+**Maximum total score: 130**
 
 ---
 
 ## #1 — Job Search Intel Wiki
 
-### Tổng quan
-Người đi xin việc research hàng chục công ty, lưu JD, ghi chú interview, track follow-ups — hiện dùng Google Sheets, Notion, hoặc đơn giản là không có hệ thống. Sau mỗi lần apply, kiến thức về công ty đó biến mất.
+### Overview
+Job seekers research dozens of companies, save JDs, take interview notes, and track follow-ups — today they use Google Sheets, Notion, or simply have no system at all. After each application, everything they learned about that company disappears.
 
 ### Target audience
-- Junior đến senior đang tìm việc (xảy ra 3-7 lần trong đời)
-- Headhunter / recruiter theo dõi nhiều công ty
-- Career switcher cần research sâu về industry mới
+- Junior to senior candidates on the job hunt (happens 3-7 times in a lifetime)
+- Headhunters / recruiters tracking many companies
+- Career switchers who need deep research into a new industry
 
 ### Market size
-- ~70 triệu người tìm việc mỗi năm chỉ riêng US
-- Việt Nam: hàng triệu người mỗi năm (LinkedIn VN tăng mạnh)
+- ~70 million job seekers per year in the US alone
+- Vietnam: millions of people per year (LinkedIn VN is growing fast)
 - **Score: 9/10**
 
-### Giải pháp hiện tại & nhược điểm
-| Giải pháp | Nhược điểm |
-|-----------|-----------|
-| Google Sheets | Không có context, không synthesize |
-| Notion job tracker | Manual, không tự discover news về công ty |
-| LinkedIn | Chỉ tracking, không tổng hợp kiến thức |
-| Brain | Quên sau 2 tuần |
+### Current Solutions & Drawbacks
+| Solution | Drawbacks |
+|----------|-----------|
+| Google Sheets | No context, no synthesis |
+| Notion job tracker | Manual, doesn't auto-discover company news |
+| LinkedIn | Tracking only, no knowledge synthesis |
+| Your brain | Forgotten after 2 weeks |
 
-### Fit với llm-wiki
+### Fit with llm-wiki
 
-**Cần thêm:**
-- Entity schema cho `Company`, `Role`, `Interviewer`
-- Feed config: track LinkedIn Jobs, Glassdoor, news về target companies
-- Command mới: `/llm-wiki interview-prep "Company Name"` → tổng hợp mọi thứ đã biết về công ty thành 1-pager trước interview
-- Pain-rank variant: `offer-rank` để so sánh multiple offers
+**What's needed:**
+- Entity schema for `Company`, `Role`, `Interviewer`
+- Feed config: track LinkedIn Jobs, Glassdoor, news about target companies
+- New command: `/llm-wiki interview-prep "Company Name"` → synthesize everything known about a company into a 1-pager before the interview
+- Pain-rank variant: `offer-rank` to compare multiple offers
 
-**Không cần thêm:**
-- Core ingest/query/lint/discover đã hoạt động
-- Chỉ cần config.yaml template phù hợp
+**What's not needed:**
+- Core ingest/query/lint/discover already work
+- Only a suitable config.yaml template is required
 
-**Config.yaml thay đổi:**
+**Config.yaml changes:**
 ```yaml
 wiki:
   name: "Job Search Intel"
   schema_extensions:
-    - company  # entity type mới
+    - company  # new entity type
     - role
     - interviewer
 
@@ -80,28 +80,28 @@ feeds:
 ```
 
 ### Demo potential
-- Người dùng thấy ngay: drop 5 JD vào raw/ → wiki tự tạo comparison table giữa các công ty
-- Killer feature: trước interview, hỏi `/llm-wiki query "Tell me everything about Stripe"` → ra 1-pager chuẩn bị
-- Dễ screenshot, dễ share trên LinkedIn, Reddit r/cscareerquestions
+- Users see it instantly: drop 5 JDs into raw/ → the wiki auto-generates a comparison table across companies
+- Killer feature: before an interview, ask `/llm-wiki query "Tell me everything about Stripe"` → out comes a prep 1-pager
+- Easy to screenshot, easy to share on LinkedIn and Reddit r/cscareerquestions
 
 ### Viral potential
-- LinkedIn: rất cao — post "I built a personal wiki to track job search" sẽ viral
-- Reddit r/cscareerquestions: active community, pain point rõ
+- LinkedIn: very high — a post like "I built a personal wiki to track job search" will go viral
+- Reddit r/cscareerquestions: active community, clear pain point
 - **Score: 8/10**
 
 ### Build effort
-- Config.yaml template: 1-2 giờ
-- Command `interview-prep`: thêm vào SKILL.md ~1 giờ
-- Sample data: tạo fake 5 companies, 3 JDs → demo sẵn
-- **Score: 9/10** (ít phải thay đổi engine)
+- Config.yaml template: 1-2 hours
+- `interview-prep` command: add to SKILL.md, ~1 hour
+- Sample data: create 5 fake companies, 3 JDs → demo-ready
+- **Score: 9/10** (few engine changes required)
 
 ### Monetization path
 - SaaS: $9/month "AI job tracker that thinks for you"
 - B2B: sell to career coaches, bootcamps
 
-### Tổng điểm
-| Tiêu chí | Điểm | x Trọng số | Tổng |
-|----------|------|-----------|------|
+### Total Score
+| Criteria | Score | x Weight | Total |
+|----------|-------|----------|-------|
 | Market size | 9 | x3 | 27 |
 | Pain intensity | 8 | x3 | 24 |
 | Viral potential | 8 | x2 | 16 |
@@ -114,37 +114,37 @@ feeds:
 
 ## #2 — Competitive Intelligence Wiki
 
-### Tổng quan
-Mọi startup, product manager, founder đều cần theo dõi competitors — nhưng thường làm thủ công (Google Alerts, bookmark, Notion page không ai cập nhật). Wiki tự động discover khi competitor ra feature mới, thay đổi pricing, hire hoặc layoff.
+### Overview
+Every startup, product manager, and founder needs to track competitors — but it's usually done manually (Google Alerts, bookmarks, a Notion page nobody keeps updated). The wiki automatically discovers when a competitor ships a new feature, changes pricing, hires, or does layoffs.
 
 ### Target audience
 - Startup founders & product managers (B2B/B2C)
-- Marketing teams track competitor messaging
-- VCs track portfolio companies + competitors
+- Marketing teams tracking competitor messaging
+- VCs tracking portfolio companies + competitors
 - Analysts
 
 ### Market size
-- Mọi công ty có > 1 competitor đều cần (= hầu hết công ty)
-- ~33 triệu SMB tại US, hàng triệu startup toàn cầu
+- Every company with > 1 competitor needs this (= most companies)
+- ~33 million SMBs in the US, millions of startups globally
 - **Score: 9/10**
 
-### Giải pháp hiện tại & nhược điểm
-| Giải pháp | Nhược điểm |
-|-----------|-----------|
-| Crayon / Klue | $$$, enterprise only, không phải AI-native |
-| Google Alerts | Noise cao, không synthesize |
-| Manual Notion | Không tự update, decay nhanh |
-| ChatGPT search | Không persistent, không cross-reference |
+### Current Solutions & Drawbacks
+| Solution | Drawbacks |
+|----------|-----------|
+| Crayon / Klue | $$$, enterprise only, not AI-native |
+| Google Alerts | High noise, no synthesis |
+| Manual Notion | Doesn't self-update, decays fast |
+| ChatGPT search | Not persistent, no cross-referencing |
 
-### Fit với llm-wiki
+### Fit with llm-wiki
 
-**Cần thêm:**
-- Entity schema cho `Competitor`, `Product`, `Pricing`, `Feature`
+**What's needed:**
+- Entity schema for `Competitor`, `Product`, `Pricing`, `Feature`
 - Feed: track competitor websites (WebFetch diff), GitHub repos, job postings, ProductHunt, G2 reviews
-- Command mới: `/llm-wiki competitive-brief "CompanyName"` → battlecard format
-- Lint feature đặc biệt: **change detection** — so sánh state cũ vs mới → alert khi có thay đổi quan trọng
+- New command: `/llm-wiki competitive-brief "CompanyName"` → battlecard format
+- Special lint feature: **change detection** — compare old vs. new state → alert on important changes
 
-**Config.yaml thay đổi:**
+**Config.yaml changes:**
 ```yaml
 wiki:
   name: "Competitive Intel"
@@ -167,29 +167,29 @@ feeds:
 ```
 
 ### Demo potential
-- Killer demo: drop 3 competitor URLs → wiki tự crawl → tạo comparison table features/pricing/positioning
+- Killer demo: drop 3 competitor URLs → the wiki auto-crawls → builds a features/pricing/positioning comparison table
 - "My wiki noticed Linear changed their pricing before their blog post" → viral tweet
-- Dễ demo bằng video ngắn
+- Easy to demo with a short video
 
 ### Viral potential
-- Twitter/X: founder & PM community rất active, sẽ share
-- ProductHunt: có thể submit như tool
+- Twitter/X: the founder & PM community is very active and will share
+- ProductHunt: could be submitted as a tool
 - **Score: 9/10**
 
 ### Build effort
-- Change detection logic: cần thêm ~2-3 giờ vào discover command
-- competitor-brief command: 1-2 giờ
+- Change detection logic: needs ~2-3 hours added to the discover command
+- competitor-brief command: 1-2 hours
 - Sample data: 3 fake competitors → demo
-- **Score: 7/10** (cần thêm change detection)
+- **Score: 7/10** (change detection needs to be added)
 
 ### Monetization path
-- SaaS tier: $29-49/month (B2B willing to pay)
-- Highest monetization potential trong 5 cái
-- Có thể pivot thành full product
+- SaaS tier: $29-49/month (B2B is willing to pay)
+- Highest monetization potential of the 5
+- Could pivot into a full product
 
-### Tổng điểm
-| Tiêu chí | Điểm | x Trọng số | Tổng |
-|----------|------|-----------|------|
+### Total Score
+| Criteria | Score | x Weight | Total |
+|----------|-------|----------|-------|
 | Market size | 9 | x3 | 27 |
 | Pain intensity | 9 | x3 | 27 |
 | Viral potential | 9 | x2 | 18 |
@@ -202,38 +202,38 @@ feeds:
 
 ## #3 — Academic Literature Review Wiki
 
-### Tổng quan
-PhD students, researchers, và lifelong learners đọc hàng trăm papers — dùng Zotero để lưu citations, nhưng không có cách nào tổng hợp, phát hiện contradictions giữa studies, hoặc hỏi "điều gì đã được chứng minh chắc chắn về X?"
+### Overview
+PhD students, researchers, and lifelong learners read hundreds of papers — they use Zotero to store citations, but have no way to synthesize, detect contradictions between studies, or ask "what has been firmly established about X?"
 
 ### Target audience
-- PhD students (đặc biệt năm 2-4 khi đang literature review)
+- PhD students (especially years 2-4, during the literature review)
 - Independent researchers
-- Knowledge workers đọc nhiều reports (analyst, consultant)
-- Curious people theo dõi một field
+- Knowledge workers who read a lot of reports (analysts, consultants)
+- Curious people following a field
 
 ### Market size
-- ~7 triệu PhD students toàn cầu
-- Hàng chục triệu academics/researchers
-- **Score: 7/10** (niche hơn 2 cái trên)
+- ~7 million PhD students globally
+- Tens of millions of academics/researchers
+- **Score: 7/10** (more niche than the two above)
 
-### Giải pháp hiện tại & nhược điểm
-| Giải pháp | Nhược điểm |
-|-----------|-----------|
-| Zotero | Chỉ citation management, không synthesize |
-| Notion/Obsidian | Manual hoàn toàn |
-| Elicit / Consensus | Chỉ search, không build wiki |
-| ChatGPT | Không persistent, hallucinate citations |
+### Current Solutions & Drawbacks
+| Solution | Drawbacks |
+|----------|-----------|
+| Zotero | Citation management only, no synthesis |
+| Notion/Obsidian | Fully manual |
+| Elicit / Consensus | Search only, doesn't build a wiki |
+| ChatGPT | Not persistent, hallucinates citations |
 
-### Fit với llm-wiki
+### Fit with llm-wiki
 
-**Cần thêm:**
-- PDF ingest support (đọc arxiv papers, PDFs)
-- Entity schema cho `Author`, `Study`, `Claim`, `Methodology`
-- Lint đặc biệt: **contradiction detection** giữa các studies ("Study A claims X, Study B claims ¬X")
-- Citation graph: visualize connections giữa papers
-- Command: `/llm-wiki literature-map "topic"` → tóm tắt state of the field
+**What's needed:**
+- PDF ingest support (read arxiv papers, PDFs)
+- Entity schema for `Author`, `Study`, `Claim`, `Methodology`
+- Special lint: **contradiction detection** between studies ("Study A claims X, Study B claims ¬X")
+- Citation graph: visualize connections between papers
+- Command: `/llm-wiki literature-map "topic"` → summarize the state of the field
 
-**Config.yaml thay đổi:**
+**Config.yaml changes:**
 ```yaml
 wiki:
   name: "Literature Review — [Topic]"
@@ -252,28 +252,28 @@ feeds:
 ```
 
 ### Demo potential
-- "Drop 20 PDFs → wiki maps contradictions between studies" → impressive demo cho academic Twitter
-- Niche nhưng passionate community
-- **Score: 6/10** (ít người relate hơn)
+- "Drop 20 PDFs → wiki maps contradictions between studies" → impressive demo for academic Twitter
+- Niche but passionate community
+- **Score: 6/10** (fewer people relate)
 
 ### Viral potential
-- Academic Twitter: có thể viral trong niche
-- HN: researchers trên HN sẽ upvote
+- Academic Twitter: could go viral within the niche
+- HN: researchers on HN will upvote
 - **Score: 6/10**
 
 ### Build effort
-- PDF reading: cần test khả năng Claude đọc PDF (đã có trong tools)
-- literature-map command: 2-3 giờ
-- Contradiction detection: đã có một phần trong lint
+- PDF reading: need to test Claude's ability to read PDFs (already in the tools)
+- literature-map command: 2-3 hours
+- Contradiction detection: partly already in lint
 - **Score: 7/10**
 
 ### Monetization path
-- Khó monetize trực tiếp (academics nghèo + cheap)
-- Nhưng là gateway vào enterprise research tools
+- Hard to monetize directly (academics are poor + cheap)
+- But it's a gateway into enterprise research tools
 
-### Tổng điểm
-| Tiêu chí | Điểm | x Trọng số | Tổng |
-|----------|------|-----------|------|
+### Total Score
+| Criteria | Score | x Weight | Total |
+|----------|-------|----------|-------|
 | Market size | 7 | x3 | 21 |
 | Pain intensity | 9 | x3 | 27 |
 | Viral potential | 6 | x2 | 12 |
@@ -286,41 +286,41 @@ feeds:
 
 ## #4 — Chronic Condition Management Wiki
 
-### Tổng quan
-Người có bệnh mãn tính (tiểu đường, huyết áp, lupus, IBS, ADHD...) phải tự quản lý thông tin từ nhiều nguồn: kết quả xét nghiệm, ghi chú bác sĩ, bài viết y tế, nhật ký triệu chứng. Hiện tại tất cả scattered. Wiki giúp tổng hợp, phát hiện patterns, và có context đầy đủ khi đi khám.
+### Overview
+People with chronic conditions (diabetes, hypertension, lupus, IBS, ADHD, etc.) have to manage information from many sources themselves: test results, doctor's notes, medical articles, symptom journals. Right now it's all scattered. The wiki helps synthesize it, detect patterns, and have full context for appointments.
 
 ### Target audience
-- ~133 triệu người Mỹ có ít nhất 1 bệnh mãn tính
-- Caregiver chăm sóc người thân (bố mẹ già, con em bệnh hiếm)
-- Health-conscious người muốn track wellness data
+- ~133 million Americans with at least 1 chronic condition
+- Caregivers looking after family members (aging parents, children with rare diseases)
+- Health-conscious people who want to track wellness data
 
 ### Market size
-- 40%+ dân số các nước phát triển
+- 40%+ of the population in developed countries
 - **Score: 10/10**
 
-### Giải pháp hiện tại & nhược điểm
-| Giải pháp | Nhược điểm |
-|-----------|-----------|
-| Apple Health / Samsung Health | Chỉ metrics, không synthesize với y văn |
-| MyChart / hospital apps | Siloed, không integrates với research |
-| Notion health tracker | Manual, không discover guidelines mới |
-| Memory | Quên, không có patterns |
+### Current Solutions & Drawbacks
+| Solution | Drawbacks |
+|----------|-----------|
+| Apple Health / Samsung Health | Metrics only, no synthesis with the medical literature |
+| MyChart / hospital apps | Siloed, doesn't integrate with research |
+| Notion health tracker | Manual, doesn't discover new guidelines |
+| Memory | Forgotten, no patterns |
 
-### Fit với llm-wiki
+### Fit with llm-wiki
 
-**Cần thêm:**
-- Entity schema cho `Symptom`, `Medication`, `Lab Result`, `Doctor`
+**What's needed:**
+- Entity schema for `Symptom`, `Medication`, `Lab Result`, `Doctor`
 - Ingest support: PDF lab results, medical records
-- Strict **privacy mode**: không discover từ internet (chỉ ingest local files)
-- Lint đặc biệt: **timeline analysis** — "symptom X tệ hơn sau khi bắt đầu medication Y?"
-- Command: `/llm-wiki health-brief` → tóm tắt 1-pager cho buổi khám tiếp theo
+- Strict **privacy mode**: no discovery from the internet (ingest local files only)
+- Special lint: **timeline analysis** — "did symptom X get worse after starting medication Y?"
+- Command: `/llm-wiki health-brief` → summarize a 1-pager for the next appointment
 
-**QUAN TRỌNG — Privacy concerns:**
-- Health data là sensitive nhất
-- Local-only: không upload lên cloud, không external API calls
-- Cần rõ ràng trong README: "Runs 100% locally via Claude Code"
+**IMPORTANT — Privacy concerns:**
+- Health data is the most sensitive of all
+- Local-only: no cloud uploads, no external API calls
+- Must be clear in the README: "Runs 100% locally via Claude Code"
 
-**Config.yaml thay đổi:**
+**Config.yaml changes:**
 ```yaml
 wiki:
   name: "Personal Health Wiki"
@@ -333,30 +333,30 @@ discovery:
 ```
 
 ### Demo potential
-- Khó demo publicly (privacy concern)
-- Demo ẩn danh: fake patient data → show pattern detection
-- Caregiver use case dễ relate hơn: "I built this to track my dad's diabetes"
-- **Score: 5/10** (khó demo, sensitive topic)
+- Hard to demo publicly (privacy concern)
+- Anonymized demo: fake patient data → show pattern detection
+- The caregiver use case is easier to relate to: "I built this to track my dad's diabetes"
+- **Score: 5/10** (hard to demo, sensitive topic)
 
 ### Viral potential
-- Health communities: strong but private (Facebook groups, không public)
-- Reddit r/ChronicIllness, r/diabetes: active nhưng không viral theo nghĩa tech
+- Health communities: strong but private (Facebook groups, not public)
+- Reddit r/ChronicIllness, r/diabetes: active but not viral in the tech sense
 - **Score: 5/10**
 
 ### Build effort
-- Privacy mode: thêm config flag, disable web discovery
-- health-brief command: 2 giờ
-- Medical disclaimer UI: 1 giờ
-- **Score: 8/10** (chủ yếu là config + 1 command mới)
+- Privacy mode: add a config flag, disable web discovery
+- health-brief command: 2 hours
+- Medical disclaimer UI: 1 hour
+- **Score: 8/10** (mostly config + 1 new command)
 
 ### Monetization path
 - Highest willingness to pay (health = priority)
-- $15-25/month subscriptions khả thi
-- Nhưng regulatory risk (FDA, HIPAA nếu làm SaaS)
+- $15-25/month subscriptions are viable
+- But regulatory risk (FDA, HIPAA if built as a SaaS)
 
-### Tổng điểm
-| Tiêu chí | Điểm | x Trọng số | Tổng |
-|----------|------|-----------|------|
+### Total Score
+| Criteria | Score | x Weight | Total |
+|----------|-------|----------|-------|
 | Market size | 10 | x3 | 30 |
 | Pain intensity | 9 | x3 | 27 |
 | Viral potential | 5 | x2 | 10 |
@@ -369,38 +369,38 @@ discovery:
 
 ## #5 — Book Companion Wiki
 
-### Tổng quan
-Người đọc sách dài — tiểu thuyết phức tạp (Dune, ASOIAF, Mistborn), non-fiction chuyên sâu, hoặc series nhiều tập — mất track nhân vật, timeline, foreshadowing, themes. Wiki tự build như một fan wiki cá nhân khi bạn đọc từng chương.
+### Overview
+Readers of long books — complex novels (Dune, ASOIAF, Mistborn), deep non-fiction, or multi-volume series — lose track of characters, timelines, foreshadowing, and themes. The wiki auto-builds like a personal fan wiki as you read chapter by chapter.
 
 ### Target audience
-- Độc giả nghiêm túc (average book reader đọc 12-15 sách/năm)
-- Book club members (cần shared discussion context)
-- Non-fiction learners muốn retain knowledge sau khi đọc
-- Students đọc academic texts
+- Serious readers (the average book reader reads 12-15 books/year)
+- Book club members (need a shared discussion context)
+- Non-fiction learners who want to retain knowledge after reading
+- Students reading academic texts
 
 ### Market size
-- ~40 triệu avid readers ở US
-- Book community online rất lớn (BookTok, Goodreads, r/books)
+- ~40 million avid readers in the US
+- The online book community is huge (BookTok, Goodreads, r/books)
 - **Score: 8/10**
 
-### Giải pháp hiện tại & nhược điểm
-| Giải pháp | Nhược điểm |
-|-----------|-----------|
-| Fandom.com wikis | Chỉ có cho bestsellers, không cá nhân hóa |
-| Notion book notes | Manual, không có relationships |
-| Highlights trong Kindle | Passive, không synthesize |
-| Memory | 80% bị quên sau 1 tuần |
+### Current Solutions & Drawbacks
+| Solution | Drawbacks |
+|----------|-----------|
+| Fandom.com wikis | Only exist for bestsellers, not personalized |
+| Notion book notes | Manual, no relationships |
+| Kindle highlights | Passive, no synthesis |
+| Memory | 80% forgotten after a week |
 
-### Fit với llm-wiki
+### Fit with llm-wiki
 
-**Cần thêm:**
-- Entity schema cho `Character`, `Location`, `Event`, `Theme`, `Quote`
-- Ingest workflow đặc biệt: drop text per chapter → wiki cập nhật dần (không cần đọc hết sách mới ingest)
-- Spoiler protection: mark chapters đã đọc, không reveal thông tin từ chương chưa đọc
-- Command: `/llm-wiki book-summary` → tóm tắt có cấu trúc toàn bộ
-- Timeline visualization: export dạng Obsidian canvas
+**What's needed:**
+- Entity schema for `Character`, `Location`, `Event`, `Theme`, `Quote`
+- Special ingest workflow: drop text per chapter → the wiki updates incrementally (no need to finish the book before ingesting)
+- Spoiler protection: mark chapters already read, don't reveal info from unread chapters
+- Command: `/llm-wiki book-summary` → a structured summary of everything
+- Timeline visualization: export as an Obsidian canvas
 
-**Config.yaml thay đổi:**
+**Config.yaml changes:**
 ```yaml
 wiki:
   name: "Dune — Reading Companion"
@@ -417,32 +417,32 @@ topics:
 ```
 
 ### Demo potential
-- **Highest viral potential** trong 5 cái
-- Demo: "Tôi đọc Game of Thrones và AI tự build wiki nhân vật cho tôi" → screenshot impressive
-- Video demo ngắn 60s: drop chapter text → xem wiki build real-time
-- BookTok / Bookstagram: visual content potential cao
+- **Highest viral potential** of the 5
+- Demo: "I'm reading Game of Thrones and the AI auto-builds a character wiki for me" → impressive screenshot
+- Short 60s demo video: drop chapter text → watch the wiki build in real time
+- BookTok / Bookstagram: high visual content potential
 - **Score: 10/10**
 
 ### Viral potential
-- Book community = content creator heaven (BookTok 100B+ views)
-- r/Fantasy, r/books, r/scifi: hàng triệu subscribers
-- Có thể share pre-built wikis cho sách nổi tiếng → community contribution
+- The book community = content creator heaven (BookTok 100B+ views)
+- r/Fantasy, r/books, r/scifi: millions of subscribers
+- Could share pre-built wikis for famous books → community contribution
 - **Score: 10/10**
 
 ### Build effort
-- Spoiler protection logic: cần thêm ~2 giờ
-- book-summary command: 1-2 giờ
-- Chapter-by-chapter ingest workflow: chủ yếu là README/docs
+- Spoiler protection logic: needs ~2 hours added
+- book-summary command: 1-2 hours
+- Chapter-by-chapter ingest workflow: mostly README/docs
 - **Score: 8/10**
 
 ### Monetization path
-- Khó trực tiếp (readers không trả tiền nhiều)
-- Nhưng viral → funnel người dùng về llm-wiki chính
-- Book club tier: shared wiki for group
+- Hard to monetize directly (readers don't pay much)
+- But viral → funnels users back to the main llm-wiki
+- Book club tier: shared wiki for a group
 
-### Tổng điểm
-| Tiêu chí | Điểm | x Trọng số | Tổng |
-|----------|------|-----------|------|
+### Total Score
+| Criteria | Score | x Weight | Total |
+|----------|-------|----------|-------|
 | Market size | 8 | x3 | 24 |
 | Pain intensity | 7 | x3 | 21 |
 | Viral potential | 10 | x2 | 20 |
@@ -453,38 +453,38 @@ topics:
 
 ---
 
-## Bảng tổng hợp & Thứ tự ưu tiên
+## Summary Table & Priority Order
 
-| Rank | Variant | Score | Lý do ưu tiên |
-|------|---------|-------|--------------|
-| 🥇 #1 | **Competitive Intelligence** | 112/130 | Pain intensity + monetization cao nhất, community fit tốt |
-| 🥈 #2 | **Job Search Intel** | 108/130 | Market lớn, dễ build, viral trên LinkedIn/Reddit |
-| 🥉 #3 | **Book Companion Wiki** | 104/130 | Viral potential cao nhất → growth flywheel |
-| 4 | Chronic Condition | 100/130 | Market khổng lồ nhưng khó demo & viral |
-| 5 | Academic Literature | 92/130 | Niche, khó monetize, nhưng kỹ thuật ấn tượng |
+| Rank | Variant | Score | Priority Rationale |
+|------|---------|-------|--------------------|
+| 🥇 #1 | **Competitive Intelligence** | 112/130 | Highest pain intensity + monetization, strong community fit |
+| 🥈 #2 | **Job Search Intel** | 108/130 | Large market, easy to build, viral on LinkedIn/Reddit |
+| 🥉 #3 | **Book Companion Wiki** | 104/130 | Highest viral potential → growth flywheel |
+| 4 | Chronic Condition | 100/130 | Enormous market but hard to demo & make viral |
+| 5 | Academic Literature | 92/130 | Niche, hard to monetize, but technically impressive |
 
 ---
 
-## Chiến lược đề xuất
+## Recommended Strategy
 
-### Phase 1 — Viral First (tuần 1-2)
-Build **Book Companion Wiki** trước — vì viral potential cao nhất, dễ demo, dễ share.
-Mục tiêu: 500 GitHub stars, được share trên r/Fantasy và BookTok.
-→ Tạo brand awareness cho toàn bộ llm-wiki ecosystem.
+### Phase 1 — Viral First (weeks 1-2)
+Build the **Book Companion Wiki** first — because it has the highest viral potential, is easy to demo, and easy to share.
+Goal: 500 GitHub stars, shared on r/Fantasy and BookTok.
+→ Create brand awareness for the entire llm-wiki ecosystem.
 
-### Phase 2 — Monetization (tuần 3-4)
-Build **Competitive Intelligence Wiki** — pain point rõ, B2B willing to pay.
-Mục tiêu: 10 người dùng trả tiền đầu tiên.
+### Phase 2 — Monetization (weeks 3-4)
+Build the **Competitive Intelligence Wiki** — clear pain point, B2B willing to pay.
+Goal: the first 10 paying users.
 → Validate product-market fit.
 
-### Phase 3 — Breadth (tháng 2)
+### Phase 3 — Breadth (month 2)
 Build **Job Search Intel** — mass market, LinkedIn virality.
-→ Mở rộng user base.
+→ Expand the user base.
 
 ### Phase 4 — Long-term
 - Academic (prestige, attracts smart users)
-- Health (regulatory research cần thiết trước)
+- Health (regulatory research needed first)
 
 ---
 
-*File này được tạo tự động từ brainstorming session 2026-04-14*
+*This file was auto-generated from the brainstorming session on 2026-04-14*

@@ -1,46 +1,46 @@
-# FAQ — Câu hỏi thường gặp
+# FAQ — Frequently Asked Questions
 
-## 1. Wiki phình to ra thì truy vấn thế nào?
+## 1. As the wiki grows large, how does querying work?
 
-**Hiện tại hệ thống không dùng graph database hay vector search.** Cách hoạt động:
+**Currently the system uses neither a graph database nor vector search.** Here's how it works:
 
 ```
-Query đến → đọc INDEX.md (danh mục) → tìm trang liên quan → đọc trang đó → follow [[wiki-links]] nếu cần thêm context
+Query comes in → read INDEX.md (the catalog) → find relevant pages → read those pages → follow [[wiki-links]] if more context is needed
 ```
 
-Theo quy mô:
+By scale:
 
-| Quy mô wiki | Cách truy vấn | Đủ chưa? |
+| Wiki scale | Query approach | Enough? |
 |---|---|---|
-| < 100 trang | Đọc INDEX.md → tìm trang liên quan | Thừa đủ |
-| 100-500 trang | INDEX.md + grep theo keywords | Vẫn ổn |
-| 500+ trang | Cần search engine (qmd, ripgrep, hoặc embeddings) | Cần nâng cấp |
+| < 100 pages | Read INDEX.md → find relevant pages | More than enough |
+| 100-500 pages | INDEX.md + grep by keywords | Still fine |
+| 500+ pages | Need a search engine (qmd, ripgrep, or embeddings) | Time to upgrade |
 
-Không có "vault trung tâm" hay "layers". Mỗi query, LLM đọc INDEX.md như mục lục sách → chọn 3-10 trang liên quan nhất → đọc sâu → follow cross-links nếu cần.
+There's no "central vault" or "layers." For each query, the LLM reads INDEX.md like a book's table of contents → picks the 3-10 most relevant pages → reads them in depth → follows cross-links if needed.
 
-Obsidian Graph View chỉ là **visualization** — nó hiển thị tất cả nodes, nhưng khi click vào 1 node, nó highlight local graph (1-2 hop). Đây là UI, không phải cách LLM truy vấn.
+Obsidian's Graph View is just a **visualization** — it shows all the nodes, but when you click a single node, it highlights the local graph (1-2 hops). That's a UI feature, not how the LLM queries.
 
-Khi wiki quá lớn, Karpathy đề xuất dùng [qmd](https://github.com/tobi/qmd) — search engine local cho markdown files, hybrid BM25 + vector search. LLM gọi qmd qua CLI thay vì đọc INDEX.md.
+When the wiki gets too large, Karpathy suggests using [qmd](https://github.com/tobi/qmd) — a local search engine for markdown files, with hybrid BM25 + vector search. The LLM calls qmd via the CLI instead of reading INDEX.md.
 
 ---
 
-## 2. Schema thay đổi theo thời gian thì versioning thế nào?
+## 2. As the schema changes over time, how does versioning work?
 
-**Schema (`.cursor/rules/llm-wiki.mdc`) là file sống** — bạn và LLM cùng phát triển nó. Karpathy nói: "You and the LLM co-evolve this over time as you figure out what works for your domain."
+**The schema (`.cursor/rules/llm-wiki.mdc`) is a living file** — you and the LLM develop it together. As Karpathy puts it: "You and the LLM co-evolve this over time as you figure out what works for your domain."
 
-Cách handle:
+How to handle it:
 
-**a) Schema thay đổi nhỏ** (thêm field, sửa quy tắc)
+**a) Small schema changes** (adding a field, tweaking a rule)
 
-Wiki pages cũ vẫn hoạt động. Lint sẽ phát hiện pages không đúng format mới → cập nhật dần.
+Old wiki pages still work. The lint step will flag pages that don't match the new format → update them gradually.
 
-**b) Schema thay đổi lớn** (đổi cấu trúc thư mục, thay đổi categories)
+**b) Large schema changes** (restructuring the directory layout, changing categories)
 
-Chạy `/llm-wiki run` với schema mới — LLM sẽ recompile wiki, di chuyển pages, cập nhật cross-links. Đây là lý do config.yaml có `recompile: weekly`.
+Run `/llm-wiki run` with the new schema — the LLM will recompile the wiki, move pages around, and update cross-links. This is exactly why config.yaml has `recompile: weekly`.
 
-**c) Versioning thực tế**
+**c) Versioning in practice**
 
-Wiki chỉ là folder markdown files. Dùng **git** để version control:
+The wiki is just a folder of markdown files. Use **git** for version control:
 
 ```bash
 cd llm-wiki
@@ -49,21 +49,21 @@ git add wiki/ .cursor/ config.yaml
 git commit -m "wiki snapshot v1"
 ```
 
-Muốn quay lại schema cũ? `git checkout` là xong. Karpathy cũng nói: "The wiki is just a git repo of markdown files. You get version history, branching, and collaboration for free."
+Want to roll back to an old schema? A `git checkout` does it. Karpathy also notes: "The wiki is just a git repo of markdown files. You get version history, branching, and collaboration for free."
 
-**d) Raw sources luôn bất biến**
+**d) Raw sources are always immutable**
 
-Dù schema thay đổi, `raw/` không bao giờ bị sửa. Worst case: xóa toàn bộ `wiki/`, sửa `.cursor/rules/llm-wiki.mdc`, chạy `/llm-wiki run` → LLM rebuild wiki từ đầu theo schema mới. Không mất data.
+No matter how the schema changes, `raw/` is never modified. Worst case: delete the entire `wiki/`, edit `.cursor/rules/llm-wiki.mdc`, run `/llm-wiki run` → the LLM rebuilds the wiki from scratch under the new schema. No data is lost.
 
 ---
 
-## 3. Muốn dùng cho tài liệu nội bộ (Confluence) mà không tìm lan man trên internet?
+## 3. Want to use it for internal documentation (Confluence) without wandering around the internet?
 
-Có 3 cách:
+There are 3 ways:
 
-### Cách 1: Drop tài liệu vào `raw/` (đơn giản nhất)
+### Option 1: Drop the documents into `raw/` (the simplest)
 
-Export trang Confluence thành markdown hoặc copy-paste nội dung:
+Export Confluence pages as markdown or copy-paste the content:
 
 ```
 raw/
@@ -72,95 +72,95 @@ raw/
     confluence-feature-xyz.md
 ```
 
-Rồi chạy `/llm-wiki ingest`. LLM chỉ tổng hợp từ nội dung bạn cung cấp.
+Then run `/llm-wiki ingest`. The LLM synthesizes only from the content you provide.
 
-Khi query, ghi rõ:
+When querying, be explicit:
 
 ```
-/llm-wiki query "Giải thích feature ABC — chỉ dựa trên tài liệu nội bộ"
+/llm-wiki query "Explain feature ABC — based only on internal documentation"
 ```
 
-Wiki rule đã có sẵn: "Trả lời DỰA TRÊN WIKI, không dùng kiến thức bên ngoài."
+The wiki rule already covers this: "Answer BASED ON THE WIKI, do not use outside knowledge."
 
-### Cách 2: Tắt discover (kiểm soát hoàn toàn)
+### Option 2: Turn off discovery (full control)
 
-Sửa `config.yaml`:
+Edit `config.yaml`:
 
 ```yaml
-# Tắt toàn bộ auto-discovery
+# Disable all auto-discovery
 discovery:
-  strategies: []    # Không tự tìm nguồn
+  strategies: []    # Don't search for sources automatically
 ```
 
-Lúc này hệ thống chỉ xử lý file bạn bỏ vào `raw/` — không bao giờ ra internet.
+Now the system only processes the files you put into `raw/` — it never reaches out to the internet.
 
 Workflow:
 
 ```
-Export Confluence → bỏ vào raw/notes/ → /llm-wiki ingest → /llm-wiki query "..."
+Export Confluence → drop into raw/notes/ → /llm-wiki ingest → /llm-wiki query "..."
 ```
 
-### Cách 3: Kết nối Confluence qua MCP (nâng cao)
+### Option 3: Connect Confluence via MCP (advanced)
 
-Nếu dùng Atlassian Cloud, có thể kết nối Confluence MCP server — LLM đọc trực tiếp mà không cần export thủ công:
+If you use Atlassian Cloud, you can connect a Confluence MCP server — the LLM reads directly without manual exporting:
 
 ```
 Confluence → MCP Server → Claude Code → LLM Wiki ingest
 ```
 
-Cách này phức tạp hơn và cần cấu hình MCP connector.
+This approach is more involved and requires configuring an MCP connector.
 
-**Tóm lại:** Đơn giản nhất là export tài liệu → bỏ vào `raw/notes/` → `ingest`. Tắt `discovery.strategies` trong config nếu không muốn LLM tìm trên internet.
+**In short:** The simplest path is to export the docs → drop them into `raw/notes/` → `ingest`. Turn off `discovery.strategies` in the config if you don't want the LLM searching the internet.
 
 ---
 
-## 4. Chi phí token chạy tự động có tốn không?
+## 4. Does running automatically cost a lot in tokens?
 
-Mỗi `/llm-wiki run` cycle (discover + ingest + lint) tốn khoảng **30K-80K tokens** tùy số nguồn mới.
+Each `/llm-wiki run` cycle (discover + ingest + lint) costs roughly **30K-80K tokens** depending on the number of new sources.
 
-| Tần suất | Lần/ngày | Token ước tính/ngày |
+| Frequency | Times/day | Estimated tokens/day |
 |---|---|---|
-| Mỗi 30 phút | 48 | 1.5M-4M tokens |
-| Mỗi 1 giờ | 24 | 720K-2M tokens |
-| Mỗi 2 giờ | 12 | 360K-1M tokens |
+| Every 30 minutes | 48 | 1.5M-4M tokens |
+| Every 1 hour | 24 | 720K-2M tokens |
+| Every 2 hours | 12 | 360K-1M tokens |
 
-Cursor không có background loop — chạy lại `/llm-wiki run` thủ công khi cần cập nhật. Bạn chỉ tốn token cho những lần thực sự chạy.
+Cursor has no background loop — you re-run `/llm-wiki run` manually when you want an update. You only spend tokens on the runs you actually trigger.
 
-Nếu run mà không có nguồn mới → hệ thống skip nhanh, tốn rất ít tokens.
-
----
-
-## 5. Có thể dùng cho team/nhiều người không?
-
-Hiện tại thiết kế cho **1 người dùng**. Để dùng cho team:
-
-- Đưa wiki lên **git repo chung** — mỗi người pull/push
-- Mỗi người có `config.yaml` riêng với topics khác nhau
-- Dùng **git branches** cho từng hướng nghiên cứu
-- Obsidian hỗ trợ sync qua Git hoặc Obsidian Sync
-
-Karpathy cũng đề cập use case team: "An internal wiki maintained by LLMs, fed by Slack threads, meeting transcripts, project documents. Possibly with humans in the loop reviewing updates."
+If you run it and there are no new sources → the system skips quickly and uses very few tokens.
 
 ---
 
-## 6. Có thể dùng model khác ngoài Cursor không?
+## 5. Can it be used for a team / multiple people?
 
-Bản này được đóng gói cho **Cursor** (skill `.cursor/skills/llm-wiki/` + rule `.cursor/rules/llm-wiki.mdc`). Nhưng pattern LLM Wiki là model-agnostic — wiki chỉ là folder markdown.
+Right now it's designed for a **single user**. To use it with a team:
 
-Muốn dùng agent/tool khác? Cursor skill theo chuẩn **Agent Skills** mở (cùng format `SKILL.md`), nên nhiều tool đọc được trực tiếp. Với tool không hỗ trợ skill, chỉ cần đưa nội dung `.cursor/rules/llm-wiki.mdc` (schema) + `.cursor/skills/llm-wiki/SKILL.md` (workflows) vào context của agent đó.
+- Put the wiki in a **shared git repo** — everyone pulls/pushes
+- Each person has their own `config.yaml` with different topics
+- Use **git branches** for each research direction
+- Obsidian supports sync via Git or Obsidian Sync
 
-Karpathy nói: "This is an idea file, designed to be copy pasted to your own LLM Agent."
+Karpathy also mentions the team use case: "An internal wiki maintained by LLMs, fed by Slack threads, meeting transcripts, project documents. Possibly with humans in the loop reviewing updates."
 
 ---
 
-## 7. Wiki có bị hallucinate (bịa thông tin) không?
+## 6. Can I use a model other than Cursor?
 
-Rủi ro có, nhưng được giảm thiểu bằng:
+This version is packaged for **Cursor** (the `.cursor/skills/llm-wiki/` skill + the `.cursor/rules/llm-wiki.mdc` rule). But the LLM Wiki pattern is model-agnostic — the wiki is just a folder of markdown.
 
-1. **Quy tắc cứng**: "Không bịa thông tin — chỉ viết những gì có trong raw sources"
-2. **Citations bắt buộc**: mỗi claim phải link về raw source
-3. **Raw sources bất biến**: luôn có thể verify ngược
-4. **Lint định kỳ**: phát hiện claims thiếu nguồn, mâu thuẫn
-5. **Error compounding warning**: khi outputs file lại, lỗi có thể tích lũy → lint là cơ chế phòng ngừa
+Want to use a different agent/tool? The Cursor skill follows the open **Agent Skills** standard (the same `SKILL.md` format), so many tools can read it directly. For tools that don't support skills, just feed the contents of `.cursor/rules/llm-wiki.mdc` (the schema) + `.cursor/skills/llm-wiki/SKILL.md` (the workflows) into that agent's context.
 
-Không hoàn hảo 100%, nhưng tốt hơn nhiều so với chat history bay mất.
+Karpathy says: "This is an idea file, designed to be copy pasted to your own LLM Agent."
+
+---
+
+## 7. Does the wiki hallucinate (make up information)?
+
+The risk exists, but it's mitigated by:
+
+1. **Hard rules**: "Don't make things up — only write what's in the raw sources"
+2. **Mandatory citations**: every claim must link back to a raw source
+3. **Immutable raw sources**: you can always verify against them
+4. **Periodic linting**: catches claims with no source and contradictions
+5. **Error-compounding warning**: when outputs are re-written, errors can accumulate → lint is the preventive mechanism
+
+It's not 100% perfect, but it's far better than chat history vanishing into thin air.

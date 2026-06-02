@@ -51,7 +51,7 @@ Concepts (6):   Melange, Gom Jabbar, Kwisatz Haderach,
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/mduongvandinh/llm-wiki my-book-wiki
+git clone https://github.com/zuivu/llm-wiki my-book-wiki
 cd my-book-wiki
 
 # 2. Set up the book-companion variant (includes Dune sample data)
@@ -187,4 +187,4 @@ These are reading notes / summaries written in the reader's own words, suitable 
 
 ---
 
-*Part of [llm-wiki](https://github.com/mduongvandinh/llm-wiki) — personal knowledge base that thinks for you.*
+*Part of [llm-wiki](https://github.com/zuivu/llm-wiki) — personal knowledge base that thinks for you.*

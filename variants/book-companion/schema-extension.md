@@ -22,34 +22,34 @@ sources: [chapter-notes-files]
 
 # Character Name
 
-Mô tả ngắn 1-2 câu: vai trò, background.
+Short 1-2 sentence description: role, background.
 
 ## Profile
-- **Full name:** [tên đầy đủ nếu có]
-- **Age:** [tuổi ước tính]
+- **Full name:** [full name if available]
+- **Age:** [estimated age]
 - **Faction:** [[faction-name]]
-- **Role:** [vai trò trong câu chuyện]
-- **Status:** Alive / Dead / Unknown (đến chapter hiện tại)
+- **Role:** [role in the story]
+- **Status:** Alive / Dead / Unknown (as of current chapter)
 
 ## Personality & Motivations
-[Tính cách, động lực, mục tiêu]
+[Personality, motivations, goals]
 
 ## Key Relationships
-- [[character-1]]: [mối quan hệ]
-- [[character-2]]: [mối quan hệ]
+- [[character-1]]: [relationship]
+- [[character-2]]: [relationship]
 
 ## Key Moments
-- Chapter N: [Sự kiện quan trọng]
-- Chapter N: [Sự kiện quan trọng]
+- Chapter N: [Important event]
+- Chapter N: [Important event]
 
 ## Notable Quotes
 > "Quote" — Chapter N
 
-## Liên kết
+## Links
 - [[faction-name]]
 - [[location-name]]
 
-## Nguồn
+## Sources
 - [Chapter N notes](../raw/articles/chapter-N-notes.md)
 ```
 
@@ -67,25 +67,25 @@ sources: []
 
 # Location Name
 
-Mô tả ngắn 1-2 câu.
+Short 1-2 sentence description.
 
-## Tổng quan
-[Mô tả địa điểm, khí hậu, đặc điểm]
+## Overview
+[Description of the place, climate, characteristics]
 
 ## Significance
-[Tại sao địa điểm này quan trọng trong câu chuyện]
+[Why this place is important in the story]
 
 ## Key Events Here
-- Chapter N: [Sự kiện xảy ra tại đây]
+- Chapter N: [Event that happened here]
 
 ## Residents / Factions
 - [[character-name]]
 - [[faction-name]]
 
-## Liên kết
+## Links
 - [[related-location]]
 
-## Nguồn
+## Sources
 - [Chapter N notes](../raw/articles/chapter-N-notes.md)
 ```
 
@@ -103,26 +103,26 @@ sources: []
 
 # Faction Name
 
-Mô tả ngắn 1-2 câu: phe phái, mục tiêu.
+Short 1-2 sentence description: the faction, its goals.
 
-## Tổng quan
+## Overview
 [Goals, ideology, power base]
 
 ## Members
-- [[character-1]] — [vai trò]
-- [[character-2]] — [vai trò]
+- [[character-1]] — [role]
+- [[character-2]] — [role]
 
 ## Alliances & Enemies
 - Allies: [[faction-2]]
 - Enemies: [[faction-3]]
 
-## Key Actions (đến chapter hiện tại)
-- Chapter N: [Hành động quan trọng]
+## Key Actions (as of current chapter)
+- Chapter N: [Important action]
 
-## Liên kết
+## Links
 - [[location-name]]
 
-## Nguồn
+## Sources
 - [Chapter N notes](../raw/articles/chapter-N-notes.md)
 ```
 
@@ -140,24 +140,24 @@ sources: []
 
 # Event Name
 
-Mô tả ngắn.
+Short description.
 
-## Bối cảnh
-[Tại sao sự kiện xảy ra]
+## Context
+[Why the event happened]
 
-## Diễn biến
-[Tóm tắt ngắn gọn]
+## What Happened
+[Brief summary]
 
-## Hậu quả
-[Ảnh hưởng đến câu chuyện]
+## Consequences
+[Impact on the story]
 
-## Nhân vật liên quan
+## Related Characters
 - [[character-1]]
 
-## Liên kết
+## Links
 - [[related-event]]
 
-## Nguồn
+## Sources
 - [Chapter N notes](../raw/articles/chapter-N-notes.md)
 ```
 
@@ -174,31 +174,31 @@ sources: []
 
 # Theme Name
 
-Mô tả ngắn chủ đề.
+Short description of the theme.
 
-## Biểu hiện trong truyện
-- Chapter N: [Ví dụ cụ thể]
-- Chapter N: [Ví dụ cụ thể]
+## Manifestations in the Story
+- Chapter N: [Specific example]
+- Chapter N: [Specific example]
 
-## Ý nghĩa
-[Tại sao theme này quan trọng với tác phẩm]
+## Significance
+[Why this theme is important to the work]
 
-## Liên kết
+## Links
 - [[related-theme]]
 - [[character-embodying-theme]]
 
-## Nguồn
+## Sources
 - [Chapter N notes](../raw/articles/chapter-N-notes.md)
 ```
 
 ## Ingest Rules (book_mode)
 
-1. **Spoiler protection:** Mỗi file raw nên có frontmatter `chapter: N`. Nếu `N > config.current_chapter` → skip.
-2. **Character extraction:** Mỗi tên nhân vật xuất hiện lần đầu → tạo character page
-3. **Location extraction:** Mỗi địa điểm mới → tạo location page
-4. **Quote capture:** Câu nói đáng nhớ → thêm vào character page + wiki/concepts/quotes.md
-5. **Timeline:** Mỗi sự kiện quan trọng → thêm vào event page và LOG
-6. **Cross-reference:** Mỗi character page link đến faction, location, và characters liên quan
+1. **Spoiler protection:** Each raw file should have frontmatter `chapter: N`. If `N > config.current_chapter` → skip.
+2. **Character extraction:** Each character name appearing for the first time → create a character page
+3. **Location extraction:** Each new location → create a location page
+4. **Quote capture:** Memorable quotes → add to the character page + wiki/concepts/quotes.md
+5. **Timeline:** Each important event → add to the event page and LOG
+6. **Cross-reference:** Each character page links to the faction, location, and related characters
 
 ## Sample File Naming
 

@@ -1,222 +1,222 @@
 ---
 name: llm-wiki
-description: Xây dựng và duy trì knowledge base cá nhân theo pattern LLM Wiki (Karpathy). Hỗ trợ init, ingest, query, lint, discover, run, digest, pain-rank, setup, book-summary, competitive-brief, interview-prep.
+description: Build and maintain a personal knowledge base following the LLM Wiki pattern (Karpathy). Supports init, ingest, query, lint, discover, run, digest, pain-rank, setup, book-summary, competitive-brief, interview-prep.
 ---
 
 # LLM Wiki — Cursor Skill
 
-Hệ thống knowledge base cá nhân. Agent xây dựng và duy trì wiki từ nguồn thô.
-Dựa trên pattern của Andrej Karpathy, mở rộng với auto-discovery.
+A personal knowledge base system. The agent builds and maintains a wiki from raw sources.
+Based on Andrej Karpathy's pattern, extended with auto-discovery.
 
-> Schema & quy tắc đầy đủ: `references/schema.md` (đọc khi cần). Skill này chứa workflows chi tiết cho từng command.
-> **Self-contained:** schema, variant templates (`assets/variants/`) và base config (`assets/config.example.yaml`) đều nằm trong skill folder — copy folder này vào `~/.cursor/skills/` để dùng `/llm-wiki` cho MỌI repo.
+> Full schema & rules: `references/schema.md` (read when needed). This skill contains detailed workflows for each command.
+> **Self-contained:** the schema, variant templates (`assets/variants/`), and base config (`assets/config.example.yaml`) all live in the skill folder — copy this folder into `~/.cursor/skills/` to use `/llm-wiki` across ANY repo.
 
-## Cách gọi
+## How to Invoke
 
-Gõ `/llm-wiki` trong Cursor Agent chat, kèm sub-command và argument ở phần text phía sau — ví dụ `/llm-wiki ingest` hoặc `/llm-wiki query "So sánh RAG vs Wiki"`. Parse text sau `/llm-wiki` để xác định sub-command.
+Type `/llm-wiki` in Cursor Agent chat, followed by a sub-command and arguments in the text — e.g. `/llm-wiki ingest` or `/llm-wiki query "Compare RAG vs Wiki"`. Parse the text after `/llm-wiki` to determine the sub-command.
 
 ## Sub-commands
 
-Skill này hỗ trợ các sub-commands sau:
+This skill supports the following sub-commands:
 
-| Command | Mô tả | Ví dụ |
-|---------|-------|-------|
-| `init` | Tạo wiki mới cho một chủ đề | `/llm-wiki init "AI Agents"` |
-| `ingest` | Xử lý nguồn mới trong raw/ | `/llm-wiki ingest` |
-| `query` | Hỏi đáp dựa trên wiki | `/llm-wiki query "So sánh RAG vs Wiki"` |
-| `lint` | Kiểm tra sức khỏe wiki | `/llm-wiki lint` |
-| `discover` | Tự tìm nguồn mới | `/llm-wiki discover` |
-| `run` | Chạy full cycle: discover → ingest → lint | `/llm-wiki run` |
-| `status` | Xem trạng thái wiki | `/llm-wiki status` |
-| `digest` | Daily brief — tóm tắt thay đổi wiki 24h | `/llm-wiki digest` |
-| `pain-rank` | Xếp hạng pain points theo cơ hội kinh doanh | `/llm-wiki pain-rank` |
-| `setup` | Khởi tạo wiki theo variant template có sẵn | `/llm-wiki setup book-companion` |
-| `book-summary` | Tóm tắt có cấu trúc toàn bộ wiki sách | `/llm-wiki book-summary` |
-| `competitive-brief` | Battlecard 1-pager cho một competitor | `/llm-wiki competitive-brief "Linear"` |
-| `interview-prep` | 1-pager chuẩn bị interview cho một công ty | `/llm-wiki interview-prep "Stripe"` |
+| Command | Description | Example |
+|---------|-------------|---------|
+| `init` | Create a new wiki for a topic | `/llm-wiki init "AI Agents"` |
+| `ingest` | Process new sources in raw/ | `/llm-wiki ingest` |
+| `query` | Q&A based on the wiki | `/llm-wiki query "Compare RAG vs Wiki"` |
+| `lint` | Check wiki health | `/llm-wiki lint` |
+| `discover` | Automatically find new sources | `/llm-wiki discover` |
+| `run` | Run the full cycle: discover → ingest → lint | `/llm-wiki run` |
+| `status` | View wiki status | `/llm-wiki status` |
+| `digest` | Daily brief — summarize wiki changes from the last 24h | `/llm-wiki digest` |
+| `pain-rank` | Rank pain points by business opportunity | `/llm-wiki pain-rank` |
+| `setup` | Initialize a wiki from a built-in variant template | `/llm-wiki setup book-companion` |
+| `book-summary` | Structured summary of an entire book wiki | `/llm-wiki book-summary` |
+| `competitive-brief` | 1-pager battlecard for a competitor | `/llm-wiki competitive-brief "Linear"` |
+| `interview-prep` | 1-pager interview prep for a company | `/llm-wiki interview-prep "Stripe"` |
 
-Nếu không có sub-command → hiển thị trạng thái và hỏi user muốn làm gì.
+If no sub-command is given → display the status and ask the user what they want to do.
 
-## Thư mục gốc
+## Working Directory
 
 ```
 WIKI_ROOT = <current working directory>
 ```
 
-WIKI_ROOT là thư mục project hiện tại (nơi có `config.yaml` + `wiki/` + `raw/`). Nếu chưa có cấu trúc này → chạy `setup <variant>` hoặc `init` để khởi tạo.
+WIKI_ROOT is the current project directory (where `config.yaml` + `wiki/` + `raw/` live). If this structure doesn't exist yet → run `setup <variant>` or `init` to initialize it.
 
-Trước khi thực hiện command: đọc `references/schema.md` (trong skill folder — schema & format trang) và `config.yaml` của project. Nếu project có `.cursor/rules/llm-wiki.mdc` thì nó đã được load always-on.
+Before running a command: read `references/schema.md` (in the skill folder — page schema & format) and the project's `config.yaml`. If the project has `.cursor/rules/llm-wiki.mdc`, it is already loaded always-on.
 
 ## Command: init
 
-**Mục đích:** Khởi tạo wiki mới hoặc thêm topic mới vào wiki hiện tại.
+**Purpose:** Initialize a new wiki or add a new topic to the existing wiki.
 
-**Quy trình:**
-1. Đọc `references/schema.md` và `config.yaml`
-2. Nếu argument là topic mới → thêm vào `config.yaml` → topics
-3. Nếu wiki chưa có folder structure → tạo theo schema trong `references/schema.md`
-4. Ghi LOG.md
+**Workflow:**
+1. Read `references/schema.md` and `config.yaml`
+2. If the argument is a new topic → add it to `config.yaml` → topics
+3. If the wiki has no folder structure yet → create it per the schema in `references/schema.md`
+4. Write to LOG.md
 
-**Ví dụ:**
+**Example:**
 ```
 /llm-wiki init "Rust Programming"
-→ Thêm topic "Rust Programming" vào config.yaml
-→ Keywords tự sinh: ["Rust language", "Rust programming", "cargo", "rustc"]
+→ Add the topic "Rust Programming" to config.yaml
+→ Auto-generated keywords: ["Rust language", "Rust programming", "cargo", "rustc"]
 ```
 
 ## Command: ingest
 
-**Mục đích:** Xử lý mọi file mới/chưa xử lý trong `raw/`.
+**Purpose:** Process every new/unprocessed file in `raw/`.
 
-**Quy trình:**
-1. Áp dụng schema & quy tắc trong `references/schema.md`
-2. Đọc `.discoveries/history.json` → lấy danh sách đã xử lý
-3. Scan `raw/` → tìm file chưa có trong history
-4. Với mỗi file mới:
-   a. Đọc nội dung (dùng Read cho text, WebFetch cho URL, PDF reader cho PDF)
-   b. Tạo source summary → `wiki/sources/`
-   c. Trích xuất entities → tạo/cập nhật `wiki/entities/`
-   d. Trích xuất concepts → tạo/cập nhật `wiki/concepts/`
-   e. Thêm cross-references `[[links]]` vào các trang liên quan
-   f. Phát hiện contradictions → ghi chú vào trang liên quan
-5. Cập nhật `wiki/INDEX.md`
-6. Ghi `wiki/LOG.md`
-7. Cập nhật `.discoveries/history.json`
+**Workflow:**
+1. Apply the schema & rules in `references/schema.md`
+2. Read `.discoveries/history.json` → get the list of processed files
+3. Scan `raw/` → find files not yet in the history
+4. For each new file:
+   a. Read the content (use Read for text, WebFetch for URLs, a PDF reader for PDFs)
+   b. Create a source summary → `wiki/sources/`
+   c. Extract entities → create/update `wiki/entities/`
+   d. Extract concepts → create/update `wiki/concepts/`
+   e. Add cross-references `[[links]]` to related pages
+   f. Detect contradictions → note them on the relevant pages
+5. Update `wiki/INDEX.md`
+6. Write to `wiki/LOG.md`
+7. Update `.discoveries/history.json`
 
-**Quy tắc QUAN TRỌNG:**
-- KHÔNG BAO GIỜ sửa file trong `raw/`
-- Mỗi source có thể ảnh hưởng 5-15 wiki pages
-- Luôn trích dẫn nguồn: `[Nguồn: filename](../raw/path)`
-- Nếu thông tin mới mâu thuẫn với cũ → giữ cả hai, ghi rõ
-- Không bịa thông tin — chỉ viết những gì có trong raw sources
-- Batch size theo config.yaml → `schedule.ingest.batch_size`
+**IMPORTANT rules:**
+- NEVER modify files in `raw/`
+- Each source can affect 5-15 wiki pages
+- Always cite the source: `[Source: filename](../raw/path)`
+- If new information contradicts old information → keep both and note it clearly
+- Don't fabricate information — only write what's in the raw sources
+- Batch size follows config.yaml → `schedule.ingest.batch_size`
 
 ## Command: query
 
-**Mục đích:** Hỏi đáp dựa trên nội dung wiki.
+**Purpose:** Q&A based on the wiki content.
 
-**Quy trình:**
-1. Đọc `wiki/INDEX.md` → tìm trang liên quan đến câu hỏi
-2. Đọc các trang wiki liên quan (đọc đủ context, không chỉ 1-2 trang)
-3. Tổng hợp câu trả lời với citations `[[trang-wiki]]`
-4. Nếu câu trả lời có giá trị phân tích → lưu vào `wiki/syntheses/` hoặc `outputs/`
-5. Ghi LOG.md
+**Workflow:**
+1. Read `wiki/INDEX.md` → find pages relevant to the question
+2. Read the relevant wiki pages (read enough context, not just 1-2 pages)
+3. Synthesize an answer with citations `[[wiki-page]]`
+4. If the answer has analytical value → save it to `wiki/syntheses/` or `outputs/`
+5. Write to LOG.md
 
-**Quy tắc:**
-- Trả lời DỰA TRÊN WIKI, không dùng kiến thức bên ngoài
-- Nếu wiki thiếu thông tin → nói rõ và gợi ý topic cần discover
-- So sánh, phân tích → tự động lưu thành synthesis page
-- Format đầu ra linh hoạt: markdown, bảng so sánh, bullet points
+**Rules:**
+- Answer BASED ON THE WIKI, don't use outside knowledge
+- If the wiki lacks information → say so clearly and suggest a topic to discover
+- Comparisons and analyses → automatically save as a synthesis page
+- Flexible output format: markdown, comparison tables, bullet points
 
-**Ví dụ:**
+**Example:**
 ```
-/llm-wiki query "So sánh RAG truyền thống vs LLM Wiki pattern"
-→ Đọc INDEX.md → tìm trang về RAG, LLM Wiki
-→ Đọc các trang liên quan
-→ Tạo bảng so sánh
-→ Lưu vào wiki/syntheses/rag-vs-llm-wiki.md
+/llm-wiki query "Compare traditional RAG vs the LLM Wiki pattern"
+→ Read INDEX.md → find pages about RAG, LLM Wiki
+→ Read the relevant pages
+→ Create a comparison table
+→ Save to wiki/syntheses/rag-vs-llm-wiki.md
 ```
 
 ## Command: lint
 
-**Mục đích:** Kiểm tra sức khỏe wiki, phát hiện vấn đề.
+**Purpose:** Check wiki health and detect problems.
 
-**Quy trình:**
-1. Đọc toàn bộ `wiki/INDEX.md`
-2. Scan mọi file trong `wiki/`
-3. Kiểm tra:
-   - **Contradictions**: thông tin mâu thuẫn giữa các trang
-   - **Orphans**: trang không ai link đến
-   - **Missing pages**: `[[link]]` trỏ đến trang chưa tồn tại
-   - **Stale claims**: thông tin cũ bị nguồn mới bác bỏ
-   - **Broken links**: link đến raw source không còn tồn tại
-   - **Gaps**: lĩnh vực quan trọng thiếu coverage
-   - **Quality**: trang quá ngắn, thiếu sources, thiếu cross-refs
-4. Tạo báo cáo → `outputs/lint-YYYY-MM-DD.md`
-5. Cập nhật `.discoveries/gaps.json` (cho discover dùng)
-6. Ghi LOG.md
-7. Nếu `config.yaml → schedule.lint.auto_fix = true` → tự sửa lỗi đơn giản
+**Workflow:**
+1. Read all of `wiki/INDEX.md`
+2. Scan every file in `wiki/`
+3. Check for:
+   - **Contradictions**: conflicting information across pages
+   - **Orphans**: pages nothing links to
+   - **Missing pages**: a `[[link]]` pointing to a page that doesn't exist yet
+   - **Stale claims**: old information refuted by newer sources
+   - **Broken links**: links to a raw source that no longer exists
+   - **Gaps**: important areas lacking coverage
+   - **Quality**: pages that are too short, lack sources, or lack cross-refs
+4. Create a report → `outputs/lint-YYYY-MM-DD.md`
+5. Update `.discoveries/gaps.json` (for discover to use)
+6. Write to LOG.md
+7. If `config.yaml → schedule.lint.auto_fix = true` → automatically fix simple issues
 
 **Output format:**
 ```markdown
 # Lint Report — YYYY-MM-DD
 
-## Tóm tắt
-- Tổng trang: N
+## Summary
+- Total pages: N
 - Contradictions: N
 - Orphans: N
 - Missing pages: N
 - Gaps: N
 
-## Chi tiết
+## Details
 ### Contradictions
 ...
-### Đề xuất
-- Tạo trang mới: [danh sách]
-- Tìm nguồn cho: [danh sách gaps]
+### Recommendations
+- Create new pages: [list]
+- Find sources for: [list of gaps]
 ```
 
 ## Command: discover
 
-**Mục đích:** Tự động tìm nguồn mới từ internet.
+**Purpose:** Automatically find new sources from the internet.
 
-**Quy trình:**
-1. Đọc `config.yaml` → topics, feeds, discovery settings
-2. Đọc `.discoveries/gaps.json` → knowledge gaps cần lấp
-3. Đọc `.discoveries/history.json` → tránh trùng lặp
-4. Thực hiện theo strategies trong config:
-   a. **reddit_scan**: WebSearch `site:reddit.com` theo subreddits + keywords trong config.yaml → tìm pain points, use cases, ý tưởng. Lưu vào `raw/reddit/YYYY-MM-DD-slug.md`. Trích xuất: vấn đề gốc, giải pháp được đề xuất, upvotes, sentiment.
-   b. **github_trending**: WebSearch GitHub trending repos theo languages/topics filter
-   c. **github_watch**: Kiểm tra repos/orgs/people trong config → new releases, new repos
-   d. **web_search**: WebSearch theo keywords của mỗi topic
-   e. **feed_poll**: Kiểm tra RSS feeds, Hacker News
-   f. **gap_fill**: WebSearch theo gaps từ lint
-   g. **snowball**: Đọc references trong wiki → follow links chưa có
-5. Với mỗi nguồn tìm được:
-   a. Kiểm tra dedup (URL, title)
-   b. WebFetch nội dung
-   c. Lưu vào `raw/articles/YYYY-MM-DD-slug.md` với frontmatter:
+**Workflow:**
+1. Read `config.yaml` → topics, feeds, discovery settings
+2. Read `.discoveries/gaps.json` → knowledge gaps to fill
+3. Read `.discoveries/history.json` → avoid duplicates
+4. Run the strategies in the config:
+   a. **reddit_scan**: WebSearch `site:reddit.com` by the subreddits + keywords in config.yaml → find pain points, use cases, ideas. Save to `raw/reddit/YYYY-MM-DD-slug.md`. Extract: the root problem, the proposed solution, upvotes, sentiment.
+   b. **github_trending**: WebSearch GitHub trending repos filtered by languages/topics
+   c. **github_watch**: Check the repos/orgs/people in the config → new releases, new repos
+   d. **web_search**: WebSearch by each topic's keywords
+   e. **feed_poll**: Check RSS feeds, Hacker News
+   f. **gap_fill**: WebSearch by the gaps from lint
+   g. **snowball**: Read references in the wiki → follow links not yet captured
+5. For each source found:
+   a. Check for dedup (URL, title)
+   b. WebFetch the content
+   c. Save to `raw/articles/YYYY-MM-DD-slug.md` with frontmatter:
       ```yaml
       ---
-      title: "Tiêu đề"
+      title: "Title"
       url: "https://..."
       discovered: YYYY-MM-DD
-      topic: "tên topic"
+      topic: "topic name"
       ---
       ```
-6. Cập nhật `.discoveries/history.json`
-7. Ghi LOG.md
-8. **Tự động trigger ingest** cho nguồn mới
+6. Update `.discoveries/history.json`
+7. Write to LOG.md
+8. **Automatically trigger ingest** for the new sources
 
-**Quy tắc:**
-- Tối đa sources theo `config.yaml → schedule.discover.max_sources`
-- Ưu tiên: gaps > reddit pain points > trending > feeds
-- Chỉ lấy nội dung chất lượng (bài viết sâu, papers, guides, high-upvote posts)
-- Skip: quảng cáo, listicles nông, nội dung trùng lặp
-- Reddit posts: trích xuất pain point + giải pháp, phân loại theo domain (business, dev, consumer)
-- Lưu reddit vào `raw/reddit/` (tách riêng khỏi `raw/articles/`)
+**Rules:**
+- Max sources per `config.yaml → schedule.discover.max_sources`
+- Priority: gaps > reddit pain points > trending > feeds
+- Only capture quality content (in-depth articles, papers, guides, high-upvote posts)
+- Skip: ads, shallow listicles, duplicate content
+- Reddit posts: extract the pain point + solution, categorize by domain (business, dev, consumer)
+- Save reddit to `raw/reddit/` (separate from `raw/articles/`)
 
 ## Command: run
 
-**Mục đích:** Chạy full cycle tự động.
+**Purpose:** Run the full cycle automatically.
 
-**Quy trình:**
+**Workflow:**
 ```
-discover → ingest → lint → (nếu có gaps mới → discover lại)
+discover → ingest → lint → (if new gaps appear → discover again)
 ```
 
-1. Chạy `discover` → tìm nguồn mới (Reddit, GitHub trending, web search)
-2. Chạy `ingest` → xử lý mọi file mới trong raw/
-3. Chạy `lint` → kiểm tra sức khỏe
-4. Nếu lint phát hiện critical gaps → chạy thêm 1 vòng discover+ingest
-5. Tạo summary report → `outputs/run-YYYY-MM-DD.md`
-6. Ghi LOG.md
+1. Run `discover` → find new sources (Reddit, GitHub trending, web search)
+2. Run `ingest` → process every new file in raw/
+3. Run `lint` → check health
+4. If lint detects critical gaps → run one more discover+ingest round
+5. Create a summary report → `outputs/run-YYYY-MM-DD.md`
+6. Write to LOG.md
 
-**Giới hạn:** Tối đa 2 vòng discover-ingest để tránh vòng lặp vô hạn.
+**Limit:** At most 2 discover-ingest rounds to avoid infinite loops.
 
 ## Command: status
 
-**Mục đích:** Hiển thị trạng thái wiki hiện tại.
+**Purpose:** Display the current wiki status.
 
 **Output:**
 ```
@@ -236,90 +236,90 @@ Health: Good | Warning | Needs Attention
 
 ## Command: digest
 
-**Mục đích:** Tạo daily brief — tóm tắt mọi thay đổi wiki trong 24h, highlights insights mới.
+**Purpose:** Create a daily brief — summarize every wiki change in the last 24h and highlight new insights.
 
-**Quy trình:**
-1. Đọc `wiki/LOG.md` → lọc entries trong 24h qua
-2. Đọc các trang wiki mới/cập nhật trong khoảng thời gian đó
-3. Tổng hợp thành báo cáo ngắn gọn
+**Workflow:**
+1. Read `wiki/LOG.md` → filter entries from the last 24h
+2. Read the wiki pages created/updated during that window
+3. Synthesize into a concise report
 
 **Output format:**
 ```markdown
 # Daily Digest — YYYY-MM-DD
 
-## Nguồn mới (N)
-- [tên nguồn] — 1 dòng tóm tắt
+## New Sources (N)
+- [source name] — 1-line summary
 
-## Wiki pages mới (N)
-- [tên trang] — 1 dòng mô tả
+## New Wiki Pages (N)
+- [page name] — 1-line description
 
 ## Top 3 Insights
-1. [Insight quan trọng nhất — trích từ syntheses hoặc cross-references mới]
-2. [Insight thứ hai]
-3. [Insight thứ ba]
+1. [Most important insight — drawn from syntheses or new cross-references]
+2. [Second insight]
+3. [Third insight]
 
-## Pain Points mới phát hiện (từ Reddit)
-| Pain Point | Domain | Upvotes | Cơ hội |
-|------------|--------|---------|--------|
+## Newly Discovered Pain Points (from Reddit)
+| Pain Point | Domain | Upvotes | Opportunity |
+|------------|--------|---------|-------------|
 | ... | ... | ... | ... |
 
-## Knowledge Gaps cần lấp
+## Knowledge Gaps to Fill
 - [gap 1]
 - [gap 2]
 
-## Thống kê
-- Wiki: N pages (+X hôm nay)
-- Sources: N (+Y hôm nay)
+## Stats
+- Wiki: N pages (+X today)
+- Sources: N (+Y today)
 - Health: Good/Warning
 ```
 
-Lưu vào: `outputs/digest-YYYY-MM-DD.md`
+Save to: `outputs/digest-YYYY-MM-DD.md`
 
 ## Command: pain-rank
 
-**Mục đích:** Xếp hạng pain points từ Reddit và các nguồn khác theo tiềm năng kinh doanh.
+**Purpose:** Rank pain points from Reddit and other sources by business potential.
 
-**Quy trình:**
-1. Đọc tất cả files trong `raw/reddit/`
-2. Đọc `wiki/concepts/ai-pain-points.md` và `wiki/concepts/micro-saas-pattern.md`
-3. Trích xuất mọi pain point đã thu thập
-4. Scoring mỗi pain point theo 5 tiêu chí
+**Workflow:**
+1. Read all files in `raw/reddit/`
+2. Read `wiki/concepts/ai-pain-points.md` and `wiki/concepts/micro-saas-pattern.md`
+3. Extract every collected pain point
+4. Score each pain point against 5 criteria
 
-**Scoring Framework (mỗi tiêu chí 1-10, tổng max 50):**
+**Scoring Framework (each criterion 1-10, max total 50):**
 
-| Tiêu chí | Mô tả | Trọng số |
-|----------|-------|----------|
-| **Urgency** | Người dùng cần giải pháp ngay? Hay "nice to have"? | x2 |
-| **Market Size** | Bao nhiêu người/doanh nghiệp có vấn đề này? | x2 |
-| **Willingness to Pay** | Sẵn sàng trả tiền? Đang trả cho alternatives? | x3 |
-| **AI Solvability** | AI/LLM có thể giải quyết tốt không? | x2 |
-| **Competition** | Ít cạnh tranh = điểm cao | x1 |
+| Criterion | Description | Weight |
+|-----------|-------------|--------|
+| **Urgency** | Do users need a solution now? Or is it "nice to have"? | x2 |
+| **Market Size** | How many people/businesses have this problem? | x2 |
+| **Willingness to Pay** | Willing to pay? Already paying for alternatives? | x3 |
+| **AI Solvability** | Can AI/LLM solve this well? | x2 |
+| **Competition** | Less competition = higher score | x1 |
 
 **Output format:**
 ```markdown
 # Pain Point Ranking — YYYY-MM-DD
 
-## Top 10 Cơ hội
+## Top 10 Opportunities
 
 | Rank | Pain Point | Domain | Score | Urgency | Market | WTP | AI-Fit | Comp |
 |------|-----------|--------|-------|---------|--------|-----|--------|------|
 | 1 | ... | B2B | 42/50 | 9 | 8 | 9 | 8 | 8 |
 | 2 | ... | Consumer | 38/50 | 7 | 9 | 7 | 9 | 6 |
 
-## Chi tiết Top 3
+## Top 3 Details
 
-### #1: [Tên Pain Point] — Score: 42/50
-- **Vấn đề:** [Mô tả cụ thể]
-- **Target user:** [Ai có vấn đề này]
-- **Giải pháp đề xuất:** [MVP concept]
-- **Revenue model:** [Cách kiếm tiền]
-- **Nguồn Reddit:** [Links/upvotes]
-- **Next step:** [Hành động cụ thể tiếp theo]
+### #1: [Pain Point Name] — Score: 42/50
+- **Problem:** [Specific description]
+- **Target user:** [Who has this problem]
+- **Proposed solution:** [MVP concept]
+- **Revenue model:** [How it makes money]
+- **Reddit source:** [Links/upvotes]
+- **Next step:** [Specific next action]
 
 ### #2: ...
 ### #3: ...
 
-## Idea-to-Spec Pipeline (cho #1)
+## Idea-to-Spec Pipeline (for #1)
 - Problem Statement: ...
 - Target User Persona: ...
 - MVP Features (3-5): ...
@@ -327,41 +327,41 @@ Lưu vào: `outputs/digest-YYYY-MM-DD.md`
 - Estimated effort: ... (human) / ... (CC)
 ```
 
-Lưu vào: `outputs/pain-rank-YYYY-MM-DD.md`
+Save to: `outputs/pain-rank-YYYY-MM-DD.md`
 
-**Quy tắc:**
-- Chỉ rank pain points CÓ TRONG WIKI — không bịa thêm
-- Scoring phải giải thích lý do cho mỗi điểm số
-- Top 1 luôn kèm Idea-to-Spec pipeline
-- Cross-reference với [[micro-saas-pattern]], [[saas-unbundling]], [[ai-pain-points]]
+**Rules:**
+- Only rank pain points that ARE IN THE WIKI — don't fabricate any
+- The scoring must explain the reasoning for each score
+- The #1 entry always includes an Idea-to-Spec pipeline
+- Cross-reference with [[micro-saas-pattern]], [[saas-unbundling]], [[ai-pain-points]]
 
-## Ngôn ngữ & Format
+## Language & Format
 
-- Wiki content: **tiếng Việt có dấu** (thuật ngữ kỹ thuật giữ tiếng Anh)
-- File names: tiếng Anh, kebab-case
-- Frontmatter: tiếng Anh
+- Wiki content: follow `config.yaml → wiki.language` (default **English**); technical terms stay in English
+- File names: English, kebab-case
+- Frontmatter: English
 - Wiki links: `[[kebab-case-name]]`
-- Cross-refs: mỗi trang ít nhất 2 links đến trang khác
-- Citations: `[Nguồn: filename](../raw/path)`
+- Cross-refs: each page has at least 2 links to other pages
+- Citations: `[Source: filename](../raw/path)`
 
 ## Command: setup
 
-**Mục đích:** Khởi tạo wiki theo một variant template có sẵn trong skill (`assets/variants/`). Chạy được trong BẤT KỲ folder nào — templates đi kèm skill.
+**Purpose:** Initialize a wiki from a built-in variant template in the skill (`assets/variants/`). Works in ANY folder — the templates ship with the skill.
 
 **Syntax:** `/llm-wiki setup <variant-name>`
 
-**Variants có sẵn (trong `assets/variants/`):** `book-companion`, `competitive-intel`, `job-search`
+**Available variants (in `assets/variants/`):** `book-companion`, `competitive-intel`, `job-search`
 
-**Quy trình:**
-1. Kiểm tra `assets/variants/<variant-name>/` tồn tại trong skill folder. Nếu không → liệt kê variants có sẵn.
-2. Nếu `WIKI_ROOT/config.yaml` chưa có → copy `assets/config.example.yaml` → `WIKI_ROOT/config.yaml`, rồi set cờ variant phù hợp (VD `book_mode: true` cho book-companion, `change_detection: true` cho competitive-intel).
-3. Tạo project rule `WIKI_ROOT/.cursor/rules/llm-wiki.mdc` (để project có schema always-on): nội dung = quy tắc vàng tóm tắt + `assets/variants/<variant-name>/schema-extension.md` (merge phần extension types vào).
-4. Tạo folder structure đầy đủ nếu chưa có: `raw/articles/`, `wiki/entities/`, `wiki/concepts/`, `wiki/sources/`, `wiki/syntheses/`, `outputs/`, `.discoveries/`
+**Workflow:**
+1. Check that `assets/variants/<variant-name>/` exists in the skill folder. If not → list the available variants.
+2. If `WIKI_ROOT/config.yaml` doesn't exist yet → copy `assets/config.example.yaml` → `WIKI_ROOT/config.yaml`, then set the appropriate variant flag (e.g. `book_mode: true` for book-companion, `change_detection: true` for competitive-intel).
+3. Create the project rule `WIKI_ROOT/.cursor/rules/llm-wiki.mdc` (so the project has the schema always-on): content = the golden rules summary + `assets/variants/<variant-name>/schema-extension.md` (merge the extension types in).
+4. Create the full folder structure if it doesn't exist: `raw/articles/`, `wiki/entities/`, `wiki/concepts/`, `wiki/sources/`, `wiki/syntheses/`, `outputs/`, `.discoveries/`
 5. Copy `assets/variants/<variant-name>/sample-data/*` → `WIKI_ROOT/raw/articles/`
-6. Chạy `ingest` tự động trên sample data vừa copy
-7. Báo cáo kết quả và gợi ý các câu query đầu tiên
+6. Automatically run `ingest` on the sample data just copied
+7. Report the results and suggest the first queries to try
 
-**Output ví dụ (book-companion):**
+**Example output (book-companion):**
 ```
 Setting up book-companion variant...
 ✓ Config copied → config.yaml
@@ -380,33 +380,33 @@ Wiki ready! Try:
   /llm-wiki book-summary
 ```
 
-**Quy tắc:**
-- Nếu `config.yaml` đã tồn tại → hỏi user có muốn overwrite không, mặc định là KHÔNG
-- Nếu variant không tồn tại → liệt kê danh sách variants có sẵn
-- Luôn chạy ingest sau khi copy sample data để wiki có nội dung ngay
+**Rules:**
+- If `config.yaml` already exists → ask the user whether to overwrite, default is NO
+- If the variant doesn't exist → list the available variants
+- Always run ingest after copying sample data so the wiki has content right away
 
 ---
 
 ## Command: book-summary
 
-**Mục đích:** Tạo tóm tắt có cấu trúc toàn bộ wiki sách — characters, timeline, themes, mysteries.
+**Purpose:** Create a structured summary of an entire book wiki — characters, timeline, themes, mysteries.
 
-**Yêu cầu:** Wiki phải ở `book_mode: true` trong config.yaml
+**Requirement:** The wiki must have `book_mode: true` in config.yaml
 
-**Quy trình:**
-1. Đọc `config.yaml` → lấy tên sách, `current_chapter`
-2. Đọc `wiki/INDEX.md` → xác định tất cả pages
-3. Đọc toàn bộ `wiki/entities/` (characters, locations, factions)
-4. Đọc toàn bộ `wiki/concepts/` (themes, events, quotes)
-5. Tổng hợp thành structured summary
+**Workflow:**
+1. Read `config.yaml` → get the book title, `current_chapter`
+2. Read `wiki/INDEX.md` → identify all pages
+3. Read all of `wiki/entities/` (characters, locations, factions)
+4. Read all of `wiki/concepts/` (themes, events, quotes)
+5. Synthesize into a structured summary
 
 **Output format:**
 ```markdown
-# [Tên sách] — Book Summary (đến Chapter N)
+# [Book Title] — Book Summary (through Chapter N)
 
 ## Cast of Characters
-| Nhân vật | Vai trò | Faction | Trạng thái |
-|----------|---------|---------|-----------|
+| Character | Role | Faction | Status |
+|-----------|------|---------|--------|
 | Paul Atreides | Protagonist | House Atreides | Alive |
 | ... | | | |
 
@@ -416,47 +416,47 @@ Wiki ready! Try:
 ...
 
 ## Major Factions
-- **House Atreides:** [mô tả ngắn, members, goals]
-- **House Harkonnen:** [mô tả ngắn, members, goals]
+- **House Atreides:** [short description, members, goals]
+- **House Harkonnen:** [short description, members, goals]
 
 ## Key Locations
-- **Arrakis:** [mô tả, significance]
-- **Caladan:** [mô tả, significance]
+- **Arrakis:** [description, significance]
+- **Caladan:** [description, significance]
 
 ## Major Themes
-1. [Theme 1] — [giải thích ngắn]
-2. [Theme 2] — [giải thích ngắn]
+1. [Theme 1] — [short explanation]
+2. [Theme 2] — [short explanation]
 
 ## Unresolved Mysteries / Open Questions
-- [Question 1 chưa có câu trả lời đến chapter hiện tại]
+- [Question 1 still unanswered as of the current chapter]
 - [Question 2]
 
 ## Notable Quotes
-> "[Quote 1]" — [Nhân vật], Chapter N
+> "[Quote 1]" — [Character], Chapter N
 
-> "[Quote 2]" — [Nhân vật], Chapter N
+> "[Quote 2]" — [Character], Chapter N
 ```
 
-Lưu vào: `outputs/book-summary-YYYY-MM-DD.md`
+Save to: `outputs/book-summary-YYYY-MM-DD.md`
 
-**Quy tắc:**
-- Chỉ include thông tin đến `current_chapter` trong config (spoiler protection)
-- Không thêm thông tin từ kiến thức bên ngoài — chỉ từ wiki
-- Nếu wiki quá nhỏ (< 5 pages) → gợi ý user ingest thêm chương
+**Rules:**
+- Only include information through `current_chapter` in the config (spoiler protection)
+- Don't add information from outside knowledge — only from the wiki
+- If the wiki is too small (< 5 pages) → suggest the user ingest more chapters
 
 ---
 
 ## Command: competitive-brief
 
-**Mục đích:** Tạo battlecard 1-pager cho một competitor cụ thể.
+**Purpose:** Create a 1-pager battlecard for a specific competitor.
 
-**Syntax:** `/llm-wiki competitive-brief "<Tên Competitor>"`
+**Syntax:** `/llm-wiki competitive-brief "<Competitor Name>"`
 
-**Quy trình:**
-1. Tìm entity page của competitor trong `wiki/entities/`
-2. Đọc toàn bộ pages liên quan (products, pricing, features)
-3. Đọc `wiki/changes/` nếu có (recent changes detected)
-4. Tổng hợp thành battlecard format
+**Workflow:**
+1. Find the competitor's entity page in `wiki/entities/`
+2. Read all related pages (products, pricing, features)
+3. Read `wiki/changes/` if present (recent changes detected)
+4. Synthesize into the battlecard format
 
 **Output format:**
 ```markdown
@@ -464,7 +464,7 @@ Lưu vào: `outputs/book-summary-YYYY-MM-DD.md`
 *Generated: YYYY-MM-DD | Sources: N wiki pages*
 
 ## One-Line Positioning
-[Tagline hoặc how they describe themselves]
+[Tagline or how they describe themselves]
 
 ## Pricing
 | Tier | Price | Key Limits |
@@ -474,44 +474,44 @@ Lưu vào: `outputs/book-summary-YYYY-MM-DD.md`
 | Enterprise | Custom | [limits] |
 
 ## Top Features
-- [Feature 1]: [mô tả ngắn]
-- [Feature 2]: [mô tả ngắn]
-- [Feature 3]: [mô tả ngắn]
+- [Feature 1]: [short description]
+- [Feature 2]: [short description]
+- [Feature 3]: [short description]
 
-## Recent Moves (30 ngày qua)
+## Recent Moves (last 30 days)
 - [Date]: [Change/announcement]
 
-## Known Weaknesses (từ reviews & Reddit)
+## Known Weaknesses (from reviews & Reddit)
 - [Weakness 1]
 - [Weakness 2]
 
 ## Job Postings Signal
-[Họ đang hire vị trí gì → signal về roadmap]
+[What roles they're hiring for → a signal about their roadmap]
 
 ## How We Differ
-[Điểm khác biệt của chúng ta so với họ]
+[What sets us apart from them]
 ```
 
-Lưu vào: `outputs/battlecard-<competitor>-YYYY-MM-DD.md`
+Save to: `outputs/battlecard-<competitor>-YYYY-MM-DD.md`
 
-**Quy tắc:**
-- Chỉ dùng thông tin CÓ TRONG WIKI — không bịa
-- Nếu không tìm thấy competitor trong wiki → gợi ý: `Drop competitor info into raw/ and run /llm-wiki ingest`
-- Nếu có change detection data → highlight changes bằng `⚡ CHANGED`
+**Rules:**
+- Only use information that IS IN THE WIKI — don't fabricate
+- If the competitor isn't found in the wiki → suggest: `Drop competitor info into raw/ and run /llm-wiki ingest`
+- If change detection data exists → highlight changes with `⚡ CHANGED`
 
 ---
 
 ## Command: interview-prep
 
-**Mục đích:** Tổng hợp 1-pager chuẩn bị interview cho một công ty cụ thể.
+**Purpose:** Compile a 1-pager interview prep for a specific company.
 
-**Syntax:** `/llm-wiki interview-prep "<Tên Công ty>"`
+**Syntax:** `/llm-wiki interview-prep "<Company Name>"`
 
-**Quy trình:**
-1. Tìm entity page của công ty trong `wiki/entities/`
-2. Đọc tất cả pages liên quan (roles, culture, tech stack, news)
-3. Đọc `wiki/sources/` liên quan đến công ty đó
-4. Tổng hợp thành interview prep format
+**Workflow:**
+1. Find the company's entity page in `wiki/entities/`
+2. Read all related pages (roles, culture, tech stack, news)
+3. Read the `wiki/sources/` related to that company
+4. Synthesize into the interview prep format
 
 **Output format:**
 ```markdown
@@ -519,29 +519,29 @@ Lưu vào: `outputs/battlecard-<competitor>-YYYY-MM-DD.md`
 *Generated: YYYY-MM-DD | Sources: N wiki pages*
 
 ## Company Overview
-[3-4 câu: business model, stage, size]
+[3-4 sentences: business model, stage, size]
 
 ## Tech Stack
-[Những gì đã biết về tech stack của họ]
+[What's known about their tech stack]
 
 ## Engineering Culture
-- [Culture signal 1 — từ reviews/blogs]
+- [Culture signal 1 — from reviews/blogs]
 - [Culture signal 2]
 - [Culture signal 3]
 
-## Recent News (30 ngày qua)
+## Recent News (last 30 days)
 - [Date]: [News item]
 
 ## The Role
-[Tóm tắt JD đã collect được nếu có]
+[Summary of the JD collected, if any]
 
-## Interview Process (từ Glassdoor/Reddit)
+## Interview Process (from Glassdoor/Reddit)
 1. [Round 1]: [format, duration, focus]
 2. [Round 2]: [format]
 ...
 
 ## Known Interview Questions
-- [Question 1 — thường gặp]
+- [Question 1 — commonly asked]
 - [Question 2]
 
 ## Green Flags
@@ -549,7 +549,7 @@ Lưu vào: `outputs/battlecard-<competitor>-YYYY-MM-DD.md`
 - [Positive signal 2]
 
 ## Red Flags / Watch Out For
-- [Warning 1 — từ reviews]
+- [Warning 1 — from reviews]
 
 ## Questions to Ask Them
 - [Question 1 — meaningful, shows research]
@@ -557,48 +557,48 @@ Lưu vào: `outputs/battlecard-<competitor>-YYYY-MM-DD.md`
 - [Question 3]
 ```
 
-Lưu vào: `outputs/interview-prep-<company>-YYYY-MM-DD.md`
+Save to: `outputs/interview-prep-<company>-YYYY-MM-DD.md`
 
-**Quy tắc:**
-- Chỉ dùng thông tin CÓ TRONG WIKI
-- Nếu thiếu data → ghi rõ "No data — consider adding [source type]"
-- Questions to Ask phải cụ thể, không generic — dựa trên thông tin đã research
+**Rules:**
+- Only use information that IS IN THE WIKI
+- If data is missing → note it clearly: "No data — consider adding [source type]"
+- Questions to Ask must be specific, not generic — based on the information already researched
 
 ---
 
 ## Ingest: Spoiler Protection (book_mode)
 
-Khi `book_mode: true` trong config.yaml, áp dụng thêm logic sau trong command ingest:
+When `book_mode: true` in config.yaml, apply the following additional logic in the ingest command:
 
-**Quy trình bổ sung sau bước đọc file:**
-1. Đọc frontmatter của file raw → tìm field `chapter: N`
-2. Đọc `config.yaml → current_chapter`
-3. Nếu `chapter > current_chapter` → SKIP file này
-4. Ghi vào LOG.md: `[SKIP] raw/articles/[filename] — chapter N > current_chapter M (spoiler protection)`
-5. Tiếp tục với file tiếp theo
+**Additional workflow after the file-reading step:**
+1. Read the raw file's frontmatter → look for the field `chapter: N`
+2. Read `config.yaml → current_chapter`
+3. If `chapter > current_chapter` → SKIP this file
+4. Write to LOG.md: `[SKIP] raw/articles/[filename] — chapter N > current_chapter M (spoiler protection)`
+5. Continue with the next file
 
-**Nếu không có field `chapter` trong frontmatter** → ingest bình thường (coi là safe)
+**If there's no `chapter` field in the frontmatter** → ingest normally (treat it as safe)
 
-**Cập nhật current_chapter:** User tự sửa `config.yaml → current_chapter` khi đọc đến chương mới.
-Gợi ý thêm vào setup: "Update `current_chapter` in config.yaml as you read each chapter."
+**Updating current_chapter:** The user manually edits `config.yaml → current_chapter` when they reach a new chapter.
+Add this suggestion to setup: "Update `current_chapter` in config.yaml as you read each chapter."
 
 ---
 
 ## Discover: Change Detection (competitive-intel)
 
-Khi `change_detection: true` trong config.yaml, áp dụng thêm logic sau trong command discover:
+When `change_detection: true` in config.yaml, apply the following additional logic in the discover command:
 
-**Quy trình bổ sung khi fetch source đã có trong history:**
-1. Đọc nội dung mới từ website/feed
-2. Đọc wiki entity page tương ứng (nếu có)
-3. So sánh các field quan trọng: pricing, features, positioning
-4. Nếu phát hiện thay đổi:
-   a. Tạo file `wiki/changes/YYYY-MM-DD-<entity-name>.md` với diff
-   b. Cập nhật entity page, ghi `⚡ CHANGED: [mô tả thay đổi]` ở đầu
-   c. Ghi LOG.md với tag `[CHANGE DETECTED]`
-   d. Include trong digest report
+**Additional workflow when fetching a source already in the history:**
+1. Read the new content from the website/feed
+2. Read the corresponding wiki entity page (if any)
+3. Compare the important fields: pricing, features, positioning
+4. If a change is detected:
+   a. Create a file `wiki/changes/YYYY-MM-DD-<entity-name>.md` with the diff
+   b. Update the entity page, writing `⚡ CHANGED: [change description]` at the top
+   c. Write to LOG.md with the tag `[CHANGE DETECTED]`
+   d. Include it in the digest report
 
-**Format file change:**
+**Change file format:**
 ```markdown
 ---
 type: change
@@ -609,23 +609,23 @@ detected: YYYY-MM-DD
 # Change Detected: [Competitor Name] — YYYY-MM-DD
 
 ## What Changed
-[Mô tả thay đổi cụ thể]
+[Specific change description]
 
 ## Old Value
-[Giá trị cũ]
+[Old value]
 
 ## New Value
-[Giá trị mới]
+[New value]
 
 ## Significance
-[Tại sao thay đổi này quan trọng]
+[Why this change matters]
 ```
 
 ---
 
 ## Error Handling
 
-- Nếu WebFetch/WebSearch fail → ghi lỗi vào LOG.md, skip nguồn đó, tiếp tục
-- Nếu file raw không đọc được (binary, corrupted) → skip, ghi LOG
-- Nếu wiki quá lớn cho context → đọc INDEX.md trước, chỉ đọc trang liên quan
-- Nếu config.yaml thiếu field → dùng giá trị mặc định trong `references/schema.md`
+- If WebFetch/WebSearch fails → log the error in LOG.md, skip that source, continue
+- If a raw file can't be read (binary, corrupted) → skip it, write to LOG
+- If the wiki is too large for context → read INDEX.md first, only read the relevant pages
+- If config.yaml is missing a field → use the default value in `references/schema.md`

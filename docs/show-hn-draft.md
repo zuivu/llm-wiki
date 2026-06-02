@@ -47,7 +47,7 @@ RAG re-retrieves fresh every query. This compiles knowledge once and maintains i
 
 **Cost:** A typical run (discover 5 sources + ingest + lint) costs $0.10–0.40 with a capable model. Re-run manually whenever you have new stuff.
 
-**GitHub:** [github.com/mduongvandinh/llm-wiki](https://github.com/mduongvandinh/llm-wiki)
+**GitHub:** [github.com/zuivu/llm-wiki](https://github.com/zuivu/llm-wiki)
 
 Happy to answer questions about specific use cases or how the ingest pipeline works.
 

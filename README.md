@@ -29,7 +29,7 @@ You just read and ask questions.
 Don't configure from scratch. Pick a variant that matches your use case — config, schema, and demo data are pre-tuned:
 
 ```bash
-git clone https://github.com/mduongvandinh/llm-wiki.git my-wiki
+git clone https://github.com/zuivu/llm-wiki.git my-wiki
 ```
 
 Open the folder in **Cursor** — the `/llm-wiki` skill is auto-discovered (no install). Then in Agent chat:
@@ -43,7 +43,7 @@ Open the folder in **Cursor** — the `/llm-wiki` skill is auto-discovered (no i
 ### Option B — Start from scratch
 
 ```bash
-git clone https://github.com/mduongvandinh/llm-wiki.git my-wiki
+git clone https://github.com/zuivu/llm-wiki.git my-wiki
 cd my-wiki
 
 cp config.example.yaml config.yaml

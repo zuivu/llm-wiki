@@ -61,7 +61,7 @@ Market Maps (2): Engineering Tools, All-in-One Platforms
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/mduongvandinh/llm-wiki my-intel-wiki
+git clone https://github.com/zuivu/llm-wiki my-intel-wiki
 cd my-intel-wiki
 
 # 2. Set up competitive-intel variant (includes PM tools sample data)
@@ -192,4 +192,4 @@ Replace with your own market data to get started.
 
 ---
 
-*Part of [llm-wiki](https://github.com/mduongvandinh/llm-wiki) — personal knowledge base that thinks for you.*
+*Part of [llm-wiki](https://github.com/zuivu/llm-wiki) — personal knowledge base that thinks for you.*
