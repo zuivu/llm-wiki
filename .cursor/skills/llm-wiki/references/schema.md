@@ -1,78 +1,78 @@
-# LLM Wiki — Schema & Quy tắc vận hành
+# LLM Wiki — Schema & Operating Rules
 
-> Hệ thống knowledge base cá nhân dựa trên pattern của Andrej Karpathy.
-> Agent (Cursor) xây dựng và duy trì wiki từ nguồn thô. Con người chỉ đọc wiki và hỏi đáp.
-> Đây là tài liệu schema đầy đủ của skill — workflows chi tiết cho từng command nằm trong `SKILL.md` (cùng folder).
+> A personal knowledge base system based on Andrej Karpathy's pattern.
+> The Agent (Cursor) builds and maintains the wiki from raw sources. Humans only read the wiki and ask questions.
+> This is the complete schema document for the skill — detailed workflows for each command live in `SKILL.md` (same folder).
 
-## Kiến trúc 3 lớp
+## Three-Layer Architecture
 
 ```
-raw/        → Nguồn thô (bất biến — CHỈ ĐỌC, KHÔNG BAO GIỜ SỬA)
-wiki/       → Wiki do Agent viết & duy trì hoàn toàn
-outputs/    → Kết quả query, reports, battlecards, briefs
-config.yaml → Cấu hình topics, feeds, lịch chạy
+raw/        → Raw sources (immutable — READ ONLY, NEVER MODIFY)
+wiki/       → Wiki written & maintained entirely by the Agent
+outputs/    → Query results, reports, battlecards, briefs
+config.yaml → Configuration for topics, feeds, run schedule
 ```
 
-## Cấu trúc thư mục project (WIKI_ROOT)
+## Project Directory Structure (WIKI_ROOT)
 
 ```
 <wiki-root>/
-├── config.yaml                   ← Cấu hình hệ thống
-├── raw/                          ← Nguồn thô (KHÔNG ĐƯỢC SỬA)
+├── config.yaml                   ← System configuration
+├── raw/                          ← Raw sources (MUST NOT BE MODIFIED)
 │   ├── articles/                 ← Web articles (markdown, text)
 │   ├── reddit/                   ← Reddit threads, pain points
-│   ├── papers/                   ← PDF, research papers
-│   ├── notes/                    ← Ghi chú cá nhân
+│   ├── papers/                   ← PDFs, research papers
+│   ├── notes/                    ← Personal notes
 │   ├── media/                    ← Screenshots, diagrams
-│   └── assets/                   ← Downloaded images từ articles
-├── wiki/                         ← Agent sở hữu toàn bộ
-│   ├── INDEX.md                  ← Catalog mọi trang wiki
-│   ├── LOG.md                    ← Timeline sự kiện
-│   ├── entities/                 ← Người, tổ chức, tool, project
-│   ├── concepts/                 ← Khái niệm, pattern, methodology
-│   ├── sources/                  ← Summary từng raw source
-│   └── syntheses/                ← Phân tích tổng hợp, so sánh
-├── outputs/                      ← Kết quả query & reports
-└── .discoveries/                 ← Metadata cho auto-discovery
-    ├── feeds.json                ← Nguồn đang theo dõi
-    ├── gaps.json                 ← Knowledge gaps cần lấp
-    └── history.json              ← Nguồn đã xử lý (tránh trùng)
+│   └── assets/                   ← Images downloaded from articles
+├── wiki/                         ← Owned entirely by the Agent
+│   ├── INDEX.md                  ← Catalog of every wiki page
+│   ├── LOG.md                    ← Event timeline
+│   ├── entities/                 ← People, organizations, tools, projects
+│   ├── concepts/                 ← Concepts, patterns, methodologies
+│   ├── sources/                  ← Summary of each raw source
+│   └── syntheses/                ← Aggregate analysis, comparisons
+├── outputs/                      ← Query results & reports
+└── .discoveries/                 ← Metadata for auto-discovery
+    ├── feeds.json                ← Sources being tracked
+    ├── gaps.json                 ← Knowledge gaps to fill
+    └── history.json              ← Sources already processed (avoid duplicates)
 ```
 
-Skill này tự chứa (self-contained): schema (file này), templates variant (`assets/variants/`), và base config (`assets/config.example.yaml`) đều nằm trong skill folder — dùng được cho mọi project, kể cả khi cài ở `~/.cursor/skills/`.
+This skill is self-contained: the schema (this file), variant templates (`assets/variants/`), and the base config (`assets/config.example.yaml`) all live in the skill folder — usable for any project, even when installed at `~/.cursor/skills/`.
 
-## Quy tắc vàng
+## Golden Rules
 
-### 1. Raw sources là bất biến
-- KHÔNG BAO GIỜ sửa, xóa, hoặc di chuyển file trong `raw/`
-- Đây là source of truth — mọi thứ trong wiki phải truy ngược được về raw
+### 1. Raw sources are immutable
+- NEVER modify, delete, or move files in `raw/`
+- This is the source of truth — everything in the wiki must be traceable back to raw
 
-### 2. Wiki do Agent sở hữu hoàn toàn
-- Con người KHÔNG sửa wiki bằng tay
-- Agent tạo, cập nhật, xóa trang wiki
-- Mỗi thay đổi phải được ghi vào LOG.md
+### 2. The wiki is owned entirely by the Agent
+- Humans do NOT edit the wiki by hand
+- The Agent creates, updates, and deletes wiki pages
+- Every change must be recorded in LOG.md
 
-### 3. Mỗi topic một file
-- Mỗi entity, concept, source summary là một file `.md` riêng
-- File name: `kebab-case.md` (VD: `andrej-karpathy.md`, `llm-agents.md`)
-- Không tạo file quá dài — tách thành nhiều file nếu > 500 dòng
+### 3. One file per topic
+- Each entity, concept, and source summary is its own `.md` file
+- File name: `kebab-case.md` (e.g., `andrej-karpathy.md`, `llm-agents.md`)
+- Don't create overly long files — split into multiple files if > 500 lines
 
-### 4. Cross-reference bằng wiki links
-- Dùng format `[[tên-file]]` để liên kết giữa các trang
-- Mỗi trang nên có ít nhất 2 liên kết đến trang khác
-- Orphan pages (không ai liên kết đến) cần được phát hiện khi lint
+### 4. Cross-reference with wiki links
+- Use the `[[file-name]]` format to link between pages
+- Each page should have at least 2 links to other pages
+- Orphan pages (nothing links to them) should be detected during lint
 
-### 5. INDEX.md luôn cập nhật
-- Mỗi lần tạo/xóa trang → cập nhật INDEX.md
-- Format: `- [Tên trang](path) — mô tả một dòng`
-- Phân nhóm theo category: entities, concepts, sources, syntheses
+### 5. Keep INDEX.md up to date
+- Every time a page is created/deleted → update INDEX.md
+- Format: `- [Page title](path) — one-line description`
+- Group by category: entities, concepts, sources, syntheses
 
-### 6. LOG.md ghi nhận mọi hoạt động
-- Format: `## [YYYY-MM-DD HH:mm] action | Mô tả`
+### 6. LOG.md records every activity
+- Format: `## [YYYY-MM-DD HH:mm] action | Description`
 - Actions: `ingest`, `query`, `lint`, `discover`, `update`
-- Mỗi entry ghi rõ: files đã tạo/sửa, số trang bị ảnh hưởng
+- Each entry states clearly: files created/modified, number of pages affected
 
-## Format trang wiki
+## Wiki Page Format
 
 ### Entity page (wiki/entities/)
 
@@ -82,24 +82,24 @@ type: entity
 category: person | organization | tool | project
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
-sources: [danh sách raw sources]
+sources: [list of raw sources]
 ---
 
-# Tên Entity
+# Entity Name
 
-Mô tả ngắn 1-2 câu.
+Short 1-2 sentence description.
 
-## Tổng quan
-[Mô tả chi tiết]
+## Overview
+[Detailed description]
 
-## Điểm đáng chú ý
+## Notable Points
 - [Bullet points]
 
-## Liên kết
-- [[concept-liên-quan]]
-- [[entity-liên-quan]]
+## Links
+- [[related-concept]]
+- [[related-entity]]
 
-## Nguồn
+## Sources
 - [Source 1](../raw/path)
 - [Source 2](../raw/path)
 ```
@@ -112,27 +112,27 @@ type: concept
 domain: ai | engineering | business | ...
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
-sources: [danh sách raw sources]
+sources: [list of raw sources]
 ---
 
-# Tên Concept
+# Concept Name
 
-Mô tả ngắn 1-2 câu.
+Short 1-2 sentence description.
 
-## Định nghĩa
-[Giải thích rõ ràng]
+## Definition
+[Clear explanation]
 
-## Cách hoạt động
-[Chi tiết kỹ thuật nếu cần]
+## How It Works
+[Technical details if needed]
 
-## Ví dụ
-[Ví dụ cụ thể]
+## Examples
+[Concrete examples]
 
-## Liên kết
-- [[concept-liên-quan]]
-- [[entity-liên-quan]]
+## Links
+- [[related-concept]]
+- [[related-entity]]
 
-## Nguồn
+## Sources
 - [Source 1](../raw/path)
 ```
 
@@ -142,28 +142,28 @@ Mô tả ngắn 1-2 câu.
 ---
 type: source
 format: article | paper | note | video | podcast
-raw_path: raw/articles/ten-file.md
+raw_path: raw/articles/file-name.md
 ingested: YYYY-MM-DD
 ---
 
-# Tên Source
+# Source Name
 
-## Tóm tắt
-[2-3 đoạn tóm tắt nội dung chính]
+## Summary
+[2-3 paragraphs summarizing the main content]
 
 ## Key takeaways
-- [Bullet points — điểm quan trọng nhất]
+- [Bullet points — the most important points]
 
-## Entities được nhắc đến
+## Entities Mentioned
 - [[entity-1]]
 - [[entity-2]]
 
-## Concepts được nhắc đến
+## Concepts Mentioned
 - [[concept-1]]
 - [[concept-2]]
 
-## Trích dẫn đáng chú ý
-> "Quote quan trọng từ nguồn"
+## Notable Quotes
+> "An important quote from the source"
 ```
 
 ### Synthesis page (wiki/syntheses/)
@@ -171,63 +171,63 @@ ingested: YYYY-MM-DD
 ```markdown
 ---
 type: synthesis
-topic: chủ đề phân tích
+topic: analysis topic
 created: YYYY-MM-DD
 sources_count: N
 ---
 
-# Tiêu đề phân tích
+# Analysis Title
 
-## Câu hỏi gốc
-[Câu hỏi hoặc mục đích phân tích]
+## Original Question
+[The question or purpose of the analysis]
 
-## Phân tích
-[Nội dung phân tích tổng hợp]
+## Analysis
+[Aggregate analysis content]
 
-## Kết luận
-[Tóm tắt kết luận]
+## Conclusion
+[Summary of conclusions]
 
-## Nguồn sử dụng
+## Sources Used
 - [[source-1]]
 - [[source-2]]
 ```
 
 ## Variant-specific rules
 
-Khi `config.yaml` có `book_mode: true`:
-- Kiểm tra frontmatter mỗi file raw → field `chapter: N`
-- SKIP file nếu `N > config.current_chapter` (spoiler protection)
-- Ghi LOG: `[SKIP] filename — chapter N > current_chapter M (spoiler protection)`
-- Trích xuất thêm: characters, locations, factions, events, themes, quotes
-- Schema extensions chi tiết: `assets/variants/book-companion/schema-extension.md`
+When `config.yaml` has `book_mode: true`:
+- Check the frontmatter of each raw file → field `chapter: N`
+- SKIP the file if `N > config.current_chapter` (spoiler protection)
+- Write to LOG: `[SKIP] filename — chapter N > current_chapter M (spoiler protection)`
+- Additionally extract: characters, locations, factions, events, themes, quotes
+- Detailed schema extensions: `assets/variants/book-companion/schema-extension.md`
 
-Khi `config.yaml` có `change_detection: true`:
-- Khi re-ingest một nguồn đã có, so sánh nội dung mới với entity page hiện tại
-- Nếu phát hiện thay đổi đáng kể (pricing, features, positioning) → tạo `wiki/changes/YYYY-MM-DD-<entity>.md`
-- Đánh dấu entity page với `⚡ CHANGED: [mô tả]`
-- Ghi LOG với tag `[CHANGE DETECTED]`
-- Schema extensions chi tiết: `assets/variants/competitive-intel/schema-extension.md`
+When `config.yaml` has `change_detection: true`:
+- When re-ingesting an existing source, compare the new content against the current entity page
+- If a significant change is detected (pricing, features, positioning) → create `wiki/changes/YYYY-MM-DD-<entity>.md`
+- Mark the entity page with `⚡ CHANGED: [description]`
+- Write to LOG with the tag `[CHANGE DETECTED]`
+- Detailed schema extensions: `assets/variants/competitive-intel/schema-extension.md`
 
 ## Auto-Discovery
 
-Hệ thống tự động tìm nguồn mới dựa trên:
+The system automatically finds new sources based on:
 
-1. **Topics** trong config.yaml — web search định kỳ
-2. **Knowledge gaps** — lint phát hiện thiếu gì → discover tự tìm
+1. **Topics** in config.yaml — periodic web search
+2. **Knowledge gaps** — lint detects what's missing → discover finds it automatically
 3. **Feeds** — RSS, GitHub repos, Reddit, Hacker News
-4. **Snowball** — đọc references trong sources đã có → follow links
+4. **Snowball** — read references in existing sources → follow links
 
-Cursor không có background loop — chạy lại `/llm-wiki run` thủ công khi cần cập nhật.
+Cursor has no background loop — re-run `/llm-wiki run` manually when you need to update.
 
-## Ngôn ngữ
+## Language
 
-- Wiki content viết theo `config.yaml → wiki.language` (mặc định: **tiếng Việt có dấu**, giữ thuật ngữ kỹ thuật tiếng Anh)
-- File names: tiếng Anh, kebab-case
-- Frontmatter: tiếng Anh
+- Wiki content follows `config.yaml → wiki.language` (default: **English**, keeping technical terms in English)
+- File names: English, kebab-case
+- Frontmatter: English
 
 ## Error Handling
 
-- Web search/fetch fail → ghi lỗi vào LOG.md, skip nguồn đó, tiếp tục
-- File raw không đọc được (binary, corrupted) → skip, ghi LOG
-- Wiki quá lớn cho context → đọc INDEX.md trước, chỉ đọc trang liên quan
-- config.yaml thiếu field → dùng giá trị mặc định trong file này
+- Web search/fetch fails → log the error to LOG.md, skip that source, continue
+- Raw file can't be read (binary, corrupted) → skip, write to LOG
+- Wiki too large for context → read INDEX.md first, only read the relevant pages
+- config.yaml missing a field → use the default value from this file

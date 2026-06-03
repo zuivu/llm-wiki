@@ -58,11 +58,11 @@ One-line positioning statement (their words or our summary).
 ## Job Postings Signal
 [What roles they're hiring for → implies roadmap direction]
 
-## Liên kết
+## Links
 - [[market-position-name]]
 - [[related-competitor]]
 
-## Nguồn
+## Sources
 - [Source 1](../raw/articles/competitor-name-pricing.md)
 - [Source 2](../raw/articles/competitor-name-reviews.md)
 ```
@@ -119,7 +119,7 @@ sources: []
 ## Our Position
 [How we compare / where we fit]
 
-## Liên kết
+## Links
 - [[competitor-1]]
 - [[competitor-2]]
 ```
